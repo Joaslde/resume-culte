@@ -76,11 +76,15 @@ def etat_enregistrement():
     return enregistreur.etat()
 
 
+class Demarrage(BaseModel):
+    orateur: str = ""
+
+
 @app.post("/api/enregistrement/demarrer")
-def demarrer():
+def demarrer(d: Demarrage):
     ecoute.arreter()
     try:
-        culte_id = enregistreur.demarrer()
+        culte_id = enregistreur.demarrer(orateur=d.orateur)
     except Exception as e:
         raise HTTPException(400, str(e))
     return {"culte_id": culte_id}
@@ -128,7 +132,7 @@ def niveau():
 @app.get("/api/cultes")
 def lister():
     return [
-        {k: c[k] for k in ("id", "date_culte", "statut", "etape", "theme", "source", "erreur")}
+        {k: c[k] for k in ("id", "date_culte", "statut", "etape", "theme", "source", "erreur", "orateur")}
         for c in stockage.lister()
     ]
 
@@ -152,6 +156,7 @@ def texte_diagnostic(culte_id: int):
 
 
 class Modification(BaseModel):
+    orateur: str | None = None
     theme: str | None = None
     resume: str | None = None
     points_cles: list[str] | None = None
@@ -184,7 +189,7 @@ def supprimer_audio(culte_id: int):
 
 
 @app.post("/api/cultes/import")
-def importer(fichier: UploadFile = File(...), date_culte: str = Form(...), mode: str = Form("")):
+def importer(fichier: UploadFile = File(...), date_culte: str = Form(...), mode: str = Form(""), orateur: str = Form("")):
     try:
         date.fromisoformat(date_culte)
     except ValueError:
@@ -198,7 +203,7 @@ def importer(fichier: UploadFile = File(...), date_culte: str = Form(...), mode:
                 raise HTTPException(400, "Le culte de cette date est en cours d'enregistrement.")
             stockage.supprimer(c["id"])
     extension = (fichier.filename or "").rsplit(".", 1)[-1].lower()[:5] or "bin"
-    culte_id = stockage.creer(date_culte, "import", "transcription")
+    culte_id = stockage.creer(date_culte, "import", "transcription", orateur)
     with open(stockage.dossier(culte_id) / f"source.{extension}", "wb") as sortie:
         shutil.copyfileobj(fichier.file, sortie, length=1024 * 1024)
     file_traitement.ajouter(culte_id)

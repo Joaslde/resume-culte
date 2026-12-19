@@ -114,6 +114,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
 label { display: block; margin: 16px 0 6px; font-weight: 600; font-size: 14px; }
+label.premier { margin-top: 0; }
+.enregistrement .principal { margin-top: 12px; }
 label.case { display: inline-flex; gap: 6px; margin: 0; font-weight: normal; color: var(--discret); }
 input, textarea {
   width: 100%;

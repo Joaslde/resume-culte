@@ -65,10 +65,13 @@ createApp({
     const systeme = ref({});
     const cultes = ref([]);
     const fiche = ref(null);
-    const brouillon = reactive({ theme: "", resume: "", points: "" });
+    const brouillon = reactive({ orateur: "", theme: "", resume: "", points: "" });
     const message = ref("");
+    const orateur = ref(""); // culte à venir ou en cours d'enregistrement
+    let orateurDe = null;
+    const orateurs = computed(() => [...new Set(cultes.value.map((c) => c.orateur).filter(Boolean))].sort());
     const confirmation = ref(null);
-    const importer = reactive({ ouvert: false, date: new Date().toISOString().slice(0, 10), fichier: null, envoi: false, conflit: false });
+    const importer = reactive({ ouvert: false, date: new Date().toISOString().slice(0, 10), fichier: null, orateur: "", envoi: false, conflit: false });
     const filtreDoutes = ref(false);
     const micros = reactive({ liste: [], actuel: null, choisi: "", erreur: "" });
     const niveaux = ref(Array(NB_BARRES).fill(0));
@@ -127,6 +130,11 @@ createApp({
       try {
         enreg.value = await api("/api/enregistrement");
         cultes.value = await api("/api/cultes");
+        const id = enreg.value.en_cours ? enreg.value.culte_id : null;
+        if (id !== orateurDe) { // nouveau culte, culte repris après une coupure, ou culte terminé
+          orateur.value = cultes.value.find((c) => c.id === id)?.orateur || "";
+          orateurDe = id;
+        }
         if (fiche.value) {
           const resume = cultes.value.find((c) => c.id === fiche.value.id);
           if (resume && resume.statut !== fiche.value.statut) await ouvrir(fiche.value.id);
@@ -143,6 +151,7 @@ createApp({
     async function ouvrir(id, remplirBrouillon = true) {
       fiche.value = await api(`/api/cultes/${id}`);
       if (remplirBrouillon) {
+        brouillon.orateur = fiche.value.orateur || "";
         brouillon.theme = fiche.value.theme || "";
         brouillon.resume = fiche.value.resume || "";
         brouillon.points = (fiche.value.points_cles || []).join("\n");
@@ -159,14 +168,37 @@ createApp({
       await c.action();
     }
 
+    async function demarrer() {
+      try {
+        const r = await api("/api/enregistrement/demarrer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orateur: orateur.value }),
+        });
+        orateurDe = r.culte_id;
+        await rafraichir();
+      } catch (e) {
+        afficher("Impossible de démarrer : " + e.message);
+      }
+    }
+
+    async function changerOrateur() {
+      if (!enreg.value.en_cours) return;
+      try {
+        await api(`/api/cultes/${enreg.value.culte_id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orateur: orateur.value.trim() }),
+        });
+      } catch (e) {
+        afficher("Orateur non enregistré : " + e.message);
+      }
+    }
+
     async function boutonPrincipal() {
       if (!enreg.value.en_cours) {
-        try {
-          await api("/api/enregistrement/demarrer", { method: "POST" });
-          await rafraichir();
-        } catch (e) {
-          afficher("Impossible de démarrer : " + e.message);
-        }
+        if (orateur.value.trim()) await demarrer();
+        else demander("Le nom de l'orateur n'est pas rempli. Enregistrer quand même ? Il pourra être ajouté plus tard.", demarrer);
       } else {
         demander("Terminer l'enregistrement du culte ? La transcription et le résumé démarreront ensuite.", async () => {
           await api("/api/enregistrement/terminer", { method: "POST" });
@@ -181,7 +213,7 @@ createApp({
       fiche.value = { ...fiche.value, ...(await api(`/api/cultes/${fiche.value.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ theme: brouillon.theme, resume: brouillon.resume, points_cles: points }),
+        body: JSON.stringify({ orateur: brouillon.orateur.trim(), theme: brouillon.theme, resume: brouillon.resume, points_cles: points }),
       })), transcription: fiche.value.transcription };
       afficher("Modifications enregistrées.");
     }
@@ -207,6 +239,7 @@ createApp({
           const points = brouillon.points.split("\n").map((p) => p.trim()).filter(Boolean);
           texte = [
             brouillon.theme,
+            brouillon.orateur ? "Orateur : " + brouillon.orateur : "",
             brouillon.resume,
             points.length ? "Points à retenir\n" + points.map((p) => "- " + p).join("\n") : "",
             f.versets.length ? "Versets\n" + f.versets.map((v) => [v.reference, v.texte].filter(Boolean).join(" : ")).join("\n") : "",
@@ -251,10 +284,11 @@ createApp({
       donnees.append("fichier", importer.fichier);
       donnees.append("date_culte", importer.date);
       donnees.append("mode", mode);
+      donnees.append("orateur", importer.orateur);
       importer.envoi = true;
       try {
         const r = await api("/api/cultes/import", { method: "POST", body: donnees });
-        Object.assign(importer, { ouvert: false, fichier: null, conflit: false });
+        Object.assign(importer, { ouvert: false, fichier: null, orateur: "", conflit: false });
         afficher("Fichier importé. Le traitement démarre.");
         await rafraichir();
         await ouvrir(r.culte_id);
@@ -278,7 +312,7 @@ createApp({
     return {
       enreg, systeme, cultes, fiche, brouillon, message, confirmation, importer, filtreDoutes,
       micros, niveaux, sonRecu, nbDoutes, choisirMicro, segmentsAffiches, LIBELLES, ETAPES,
-      boutonPrincipal, ouvrir, confirmer, enregistrerFiche, relancer, copier, supprimerAudio, publierFiche, envoyerImport,
+      orateur, orateurs, changerOrateur, boutonPrincipal, ouvrir, confirmer, enregistrerFiche, relancer, copier, supprimerAudio, publierFiche, envoyerImport,
       duree, dateLongue, horodatage,
     };
   },
@@ -294,6 +328,9 @@ createApp({
   <main class="page">
     <aside class="colonne">
       <section class="carte enregistrement" :class="{ actif: enreg.en_cours }">
+        <label for="orateur" class="premier">Orateur</label>
+        <input id="orateur" v-model="orateur" list="orateurs" placeholder="Nom du prédicateur" autocomplete="off" @change="changerOrateur">
+        <datalist id="orateurs"><option v-for="o in orateurs" :key="o" :value="o"></option></datalist>
         <button class="principal" :class="{ arreter: enreg.en_cours }" @click="boutonPrincipal">
           {{ enreg.en_cours ? "Terminer le culte" : "Enregistrer le culte" }}
         </button>
@@ -322,6 +359,7 @@ createApp({
         <button v-for="c in cultes" :key="c.id" class="ligne" :class="{ choisi: fiche && fiche.id === c.id }" @click="ouvrir(c.id)">
           <span class="date">{{ dateLongue(c.date_culte) }}</span>
           <span class="theme">{{ c.theme || "Sans thème pour l'instant" }}</span>
+          <span class="theme" v-if="c.orateur">{{ c.orateur }}</span>
           <span class="statut" :class="c.statut">{{ LIBELLES[c.statut] }}<template v-if="c.etape && c.statut !== 'pret'"> : {{ ETAPES[c.etape] || c.etape }}</template></span>
         </button>
       </section>
@@ -351,10 +389,12 @@ createApp({
       <button class="secondaire" v-if="fiche.audio_supprimable" @click="supprimerAudio">Supprimer l'audio ({{ Math.round(fiche.audio_mo) }} Mo)</button>
 
       <template v-if="fiche.statut === 'pret' || fiche.statut === 'publie' || (fiche.statut === 'erreur' && fiche.transcription.length)">
+        <label>Orateur</label>
+        <input v-model="brouillon.orateur" list="orateurs" placeholder="Nom du prédicateur">
         <label>Thème <span v-if="fiche.theme_deduit" class="etiquette">thème déduit</span></label>
         <input v-model="brouillon.theme">
         <label>Résumé</label>
-        <textarea v-model="brouillon.resume" rows="12"></textarea>
+        <textarea v-model="brouillon.resume" rows="22"></textarea>
         <label>Points à retenir (un par ligne)</label>
         <textarea v-model="brouillon.points" rows="5"></textarea>
         <button class="secondaire" @click="enregistrerFiche">Enregistrer les modifications</button>
@@ -394,6 +434,8 @@ createApp({
       <input type="file" accept="audio/*,video/*" @change="importer.fichier = $event.target.files[0]">
       <label>Date du culte</label>
       <input type="date" v-model="importer.date">
+      <label>Orateur</label>
+      <input v-model="importer.orateur" list="orateurs" placeholder="Nom du prédicateur">
       <template v-if="importer.conflit">
         <p class="alerte">Un culte existe déjà à cette date.</p>
         <div class="actions">

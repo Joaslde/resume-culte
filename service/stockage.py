@@ -37,9 +37,13 @@ def initialiser() -> None:
                 erreur TEXT,
                 wp_post_id INTEGER,
                 cree_le TEXT NOT NULL,
-                maj_le TEXT NOT NULL
+                maj_le TEXT NOT NULL,
+                orateur TEXT DEFAULT ''
             )"""
         )
+        # Bases créées avant l'ajout de l'orateur
+        if "orateur" not in {c["name"] for c in con.execute("PRAGMA table_info(cultes)")}:
+            con.execute("ALTER TABLE cultes ADD COLUMN orateur TEXT DEFAULT ''")
 
 
 def _maintenant() -> str:
@@ -60,11 +64,11 @@ def dossier(culte_id: int) -> Path:
     return p
 
 
-def creer(date_culte: str, source: str, statut: str) -> int:
+def creer(date_culte: str, source: str, statut: str, orateur: str = "") -> int:
     with _verrou, _connexion() as con:
         cur = con.execute(
-            "INSERT INTO cultes (date_culte, source, statut, cree_le, maj_le) VALUES (?,?,?,?,?)",
-            (date_culte, source, statut, _maintenant(), _maintenant()),
+            "INSERT INTO cultes (date_culte, source, statut, orateur, cree_le, maj_le) VALUES (?,?,?,?,?,?)",
+            (date_culte, source, statut, orateur.strip(), _maintenant(), _maintenant()),
         )
         culte_id = cur.lastrowid
     dossier(culte_id)

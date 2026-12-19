@@ -81,7 +81,7 @@ class Enregistreur:
 
     # Démarrage et arrêt
 
-    def demarrer(self, date_culte: str | None = None) -> int:
+    def demarrer(self, date_culte: str | None = None, orateur: str = "") -> int:
         with self._verrou:
             if self.culte_id is not None:
                 return self.culte_id
@@ -90,7 +90,7 @@ class Enregistreur:
             if micros.actuel(relire=True) is None:
                 raise RuntimeError(f"Le micro « {micros.choisi()} » n'est pas branché. Le brancher ou en choisir un autre.")
             date_culte = date_culte or datetime.now().date().isoformat()
-            culte_id = stockage.creer(date_culte, "enregistrement", "en_cours")
+            culte_id = stockage.creer(date_culte, "enregistrement", "en_cours", orateur)
             dossier = stockage.dossier(culte_id)
             self.debut = datetime.now()
             _ecrire_etat(dossier, {"debut": self.debut.isoformat(timespec="seconds"), "statut": "en_cours", "reprises": []})

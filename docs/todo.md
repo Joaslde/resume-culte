@@ -76,7 +76,8 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 ## Découvert en route
 
 - [~] Texte sélectionnable, boutons pour copier résumé, transcription et diagnostic (`interface/app.js`, `service/diagnostic.py`) : à tester à l'église
-- [ ] Refaire la consigne de résumé : structure, longueur, histoires racontées (attend une vraie transcription)
+- [~] Consigne de résumé refaite : structure, longueur, histoires racontées (`consignes/`, `service/resumer.py`) : qualité à juger à l'église avec « Refaire le résumé »
+- [~] Case « Orateur » (accueil, import, fiche, liste, copie ; colonne ajoutée à la base existante) : à tester à l'église
 - [ ] Fon transcrit en faux français : comprendre pourquoi le tri le laisse passer (attend le diagnostic)
 - [ ] Rubrique séparée « Versets en lien avec le message », jamais présentés comme cités
 - [ ] Accélérer la transcription, après mesure des durées réelles

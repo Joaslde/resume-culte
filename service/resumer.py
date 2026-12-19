@@ -33,20 +33,32 @@ SCHEMA_NOTES = {
         "theme_annonce": {"type": "string"},
         "idees": {"type": "array", "items": {"type": "string"}},
         "exemples": {"type": "array", "items": {"type": "string"}},
+        "applications": {"type": "array", "items": {"type": "string"}},
         "versets": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["theme_annonce", "idees", "exemples", "versets"],
+    "required": ["theme_annonce", "idees", "exemples", "applications", "versets"],
+}
+_PARTIES = {
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {"titre": {"type": "string"}, "texte": {"type": "string"}},
+        "required": ["titre", "texte"],
+    },
 }
 SCHEMA_RESUME = {
     "type": "object",
     "properties": {
         "theme": {"type": "string"},
         "theme_deduit": {"type": "boolean"},
-        "resume": {"type": "string"},
+        "introduction": {"type": "string"},
+        "idees": _PARTIES,
+        "histoires": _PARTIES,
+        "application": {"type": "string"},
         "points_cles": {"type": "array", "items": {"type": "string"}},
         "versets": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["theme", "theme_deduit", "resume", "points_cles", "versets"],
+    "required": ["theme", "theme_deduit", "introduction", "idees", "histoires", "application", "points_cles", "versets"],
 }
 
 
@@ -161,6 +173,22 @@ def choisir_message(categories: list[str]) -> list[int]:
     return meilleur
 
 
+def longueur_visee(minutes: float) -> int:
+    """Mots du résumé selon la durée du message : 6 min vers 240, 45 min vers 825, jamais plus de 900."""
+    return int(max(200, min(900, 150 + 15 * minutes)))
+
+
+def assembler_texte(r: dict) -> str:
+    """Texte final, toujours dans le même ordre, avec un titre par partie."""
+    parties = [r.get("introduction", "").strip()]
+    for p in [*r.get("idees", []), *r.get("histoires", [])]:
+        if p["texte"].strip():
+            parties.append(f"{p['titre'].strip()}\n{p['texte'].strip()}".strip())
+    if r.get("application", "").strip():
+        parties.append("Mise en pratique\n" + r["application"].strip())
+    return "\n\n".join(p for p in parties if p)
+
+
 def resumer(transcription_json: Path, dossier: Path) -> dict:
     segments = lire_json(transcription_json)["segments"]
     if not segments:
@@ -209,12 +237,17 @@ def resumer(transcription_json: Path, dossier: Path) -> dict:
 
     # 3. Rédiger
     themes = [n["theme_annonce"].strip() for n in notes if n.get("theme_annonce", "").strip()]
+    numeros = {b["numero"] for b in blocs_message}
+    duree_bloc = reglages.DUREE_BLOC_MIN * 60
+    parle_s = sum(s["fin"] - s["debut"] for s in segments if not s["peu_sur"] and int(s["debut"] // duree_bloc) in numeros)
     entree = {
+        "longueur_mots": longueur_visee(parle_s / 60),
         "theme_annonce": themes[0] if themes else "",
-        "notes": [{k: n[k] for k in ("idees", "exemples", "versets")} for n in notes],
+        "notes": [{k: n.get(k, []) for k in ("idees", "exemples", "applications", "versets")} for n in notes],
     }
     resume = _discuter(_consigne("canevas_resume.md"), json.dumps(entree, ensure_ascii=False, indent=1), SCHEMA_RESUME)
     liberer_modele()
+    resume["resume"] = assembler_texte(resume)
 
     # Garde-fous : un thème ne peut être « annoncé » que si une note l'a relevé
     if not themes:
