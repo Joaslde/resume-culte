@@ -52,14 +52,14 @@ def choisir_entree(actuelle: str) -> str:
         print("FFmpeg introuvable : l'entrée son sera choisie plus tard (relancer configurer.bat).")
         return actuelle
     if not entrees:
-        print("Aucune entrée son trouvée. Brancher le câble de la console, puis relancer configurer.bat.")
+        print("Aucun micro trouvé. Brancher un micro ou activer celui de l'ordinateur, puis relancer configurer.bat.")
         return actuelle
-    mots_conseilles = ("ligne", "line", "usb", "codec", "interface")
+    mots_conseilles = ("micro", "mic", "ligne", "line", "usb")
     for i, nom in enumerate(entrees, 1):
-        conseil = "   <- probablement la console" if any(m in nom.lower() for m in mots_conseilles) else ""
+        conseil = "   <- micro ou entree son" if any(m in nom.lower() for m in mots_conseilles) else ""
         actif = "   (choix actuel)" if nom == actuelle else ""
         print(f"  {i}. {nom}{conseil}{actif}")
-    print("Choisir l'entrée où est branchée la console (pas le micro de l'ordinateur).")
+    print("Choisir le micro à utiliser (celui de l'ordinateur ou un micro branché).")
     while True:
         rep = input(f"Numéro (1 à {len(entrees)}, Entrée pour garder le choix actuel) : ").strip()
         if not rep and actuelle:

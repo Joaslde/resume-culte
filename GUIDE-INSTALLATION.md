@@ -5,7 +5,7 @@ Ce guide dit tout ce que tu as à faire, dans l'ordre. Le reste est automatique.
 | Où | Durée | Quoi |
 | --- | --- | --- |
 | Chez toi | 10 min | Hugging Face (étape A) |
-| Magasin ou église | | Le câble de la console (étape B) |
+| À l'église | 1 min | Choisir le micro (étape B) |
 | À l'église | 15 min de clics + environ 1 h d'attente | Installation (étape C) |
 | À l'église | 20 min | Réglages Windows, une seule fois (étape D) |
 | À l'église | | Tests avec trois cultes (étape E) |
@@ -36,23 +36,17 @@ Tu as déjà un compte. Il reste deux choses à faire, connecté à ce compte.
 
 ---
 
-## B. Le câble entre la console et l'ordinateur
+## B. Le micro : rien à acheter
 
-Le son doit venir de la **console de mixage**, pas d'un micro posé dans la salle.
+N'importe quel micro marche : celui intégré à l'ordinateur, une webcam avec micro, ou un micro branché.
+Pendant l'installation, la liste de tous les micros que Windows voit s'affiche : il suffit de taper le numéro de celui qu'on veut.
 
-1. Repérer sur la console une sortie libre : **REC OUT**, **2-TRACK OUT**, **AUX OUT** ou **TAPE OUT**.
-2. Repérer à l'arrière de l'ordinateur la prise **entrée ligne** (souvent bleue, icône de flèche entrant dans des ondes).
-3. Prendre le câble qui va de l'une à l'autre :
+Pour un meilleur résultat, sans rien acheter :
 
-| Sortie de la console | Câble à acheter |
-| --- | --- |
-| 2 prises RCA (rouge et blanche) | Câble « 2 RCA mâles vers jack 3,5 mm stéréo mâle » |
-| 2 prises jack 6,35 mm | Câble « 2 jacks 6,35 mm mâles vers jack 3,5 mm stéréo mâle » |
-| 1 prise jack 6,35 mm (AUX mono) | Câble « jack 6,35 mm mâle vers jack 3,5 mm mâle » |
+- placer l'ordinateur (ou le micro) **près d'un haut-parleur de la salle**, pour bien entendre le prédicateur et le traducteur ;
+- éviter de le mettre juste à côté des instruments de musique.
 
-**Solution la plus fiable** si l'entrée ligne grésille ou n'existe pas : une petite carte son USB à entrée RCA, par exemple la **Behringer UCA202** (environ 30 €), avec le câble RCA de la console. Elle apparaîtra dans la liste des entrées son sous le nom « USB Audio CODEC ».
-
-4. Demander à la personne du son que cette sortie reçoive **toutes les voix** (prédicateur et traducteur) et le moins possible de musique pendant le message.
+Plus tard, si la transcription est mauvaise à cause du son, on pourra brancher la sortie de la console de mixage sur l'ordinateur. Ce n'est pas nécessaire pour commencer.
 
 ---
 
@@ -80,7 +74,7 @@ Une fenêtre GitHub s'ouvre : cliquer sur **« Sign in with your browser »**, s
 
 - Windows demande plusieurs fois l'autorisation d'installer (Python, FFmpeg, Ollama) : répondre **Oui** à chaque fois.
 - **Pilote NVIDIA** : si le script dit qu'il est trop ancien, télécharger le pilote sur https://www.nvidia.com/fr-fr/drivers/ (choisir NVIDIA RTX / Quadro, Quadro P4000, Windows 11), l'installer, redémarrer, puis relancer `C:\resume-culte\installer.bat` d'un double-clic.
-- **Entrée son** : une liste numérotée s'affiche. Taper le numéro de l'entrée où est branchée la console (le script signale celle qui y ressemble). Le câble doit être branché avant.
+- **Entrée son** : une liste numérotée des micros s'affiche. Taper le numéro du micro à utiliser. Si un micro externe doit servir, le brancher avant.
 - **Jeton** : coller le jeton `hf_...` de l'étape A2. Le script vérifie qu'il marche et que l'accès à pyannote est accepté.
 
 **C5. Attendre**
@@ -95,7 +89,7 @@ Le script installe les bibliothèques puis télécharge les modèles. Comptez en
 
 **C6. Premier essai (10 min)**
 
-1. Demander à quelqu'un de parler dans un micro de la console.
+1. Demander à quelqu'un de parler normalement dans la salle (ou au micro de la salle).
 2. Cliquer sur **« Enregistrer le culte »**. La barre verte doit bouger avec la voix. Un message rouge « Aucun son » veut dire mauvaise entrée : relancer `C:\resume-culte\configurer.bat` pour en choisir une autre.
 3. Parler 5 minutes, puis cliquer sur **« Terminer le culte »** et confirmer.
 4. Le culte passe par « Transcription », puis « Résumé ». Sur 5 minutes de paroles sans vraie prédication, le résumé peut être vide ou en erreur « Aucun bloc reconnu comme la prédication » : c'est normal. L'important est que la transcription apparaisse.
@@ -180,7 +174,7 @@ Ensuite, dans la fiche d'un culte, **« Refaire le résumé »**.
 1. Allumer l'ordinateur (en général, il est déjà allumé).
 2. Double-cliquer sur l'icône **« Resume du culte »**.
 3. Au début du culte : cliquer sur **« Enregistrer le culte »**. Vérifier que la **barre verte bouge**.
-   - Message rouge « Aucun son » : vérifier le câble de la console et que la console est allumée.
+   - Message rouge « Aucun son » : vérifier que le micro est branché et non coupé dans Windows.
 4. À la fin du culte : cliquer sur **« Terminer le culte »**, puis **« Confirmer »**.
    - Si vous oubliez, l'ordinateur s'arrête seul après 30 minutes de silence.
 5. On peut fermer la fenêtre pendant le culte : l'enregistrement continue.
@@ -193,7 +187,7 @@ Ensuite, dans la fiche d'un culte, **« Refaire le résumé »**.
 
 | Problème | Que faire |
 | --- | --- |
-| « Aucun son » en rouge | Câble, console allumée, bonne sortie. Sinon `configurer.bat` pour choisir une autre entrée. |
+| « Aucun son » en rouge | Micro branché et non coupé (Paramètres, Système, Son, Entrée). Sinon `configurer.bat` pour choisir un autre micro. |
 | La fenêtre dit « Le service ne répond pas » | Redémarrer l'ordinateur. Si ça continue, double-cliquer `lancer_service.bat` et m'envoyer une photo de la fenêtre noire. |
 | Un culte reste en « Erreur » | M'envoyer son `erreur.log`. Après correction, bouton « Reprendre le traitement » dans sa fiche. |
 | Le résumé invente ou oublie | Le corriger dans la fiche avant de publier, et me le dire : on ajustera la consigne ou le modèle. |

@@ -61,3 +61,4 @@ Ce fichier résume les exigences vérifiables et tient le journal des décisions
 | 19/12/2026 | Repérage du message : la plus longue suite de blocs « message », un bloc isolé d'un autre type entre deux blocs « message » est rattaché au message. |
 | 19/12/2026 | Installation la plus automatique possible : outils installés par winget, réglages par un assistant, une seule commande à coller à l'église. Projet installé dans `C:\resume-culte`. |
 | 19/12/2026 | Cache des modèles Hugging Face dans `modeles/hf`, pour ne pas dépendre du profil Windows. |
+| 19/12/2026 | Prise de son : n'importe quel micro (intégré ou branché), rien à acheter. La sortie de la console devient une amélioration possible plus tard, si la transcription est mauvaise. |
