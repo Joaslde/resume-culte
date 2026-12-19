@@ -1,0 +1,12 @@
+# PyTorch est installe a part par installer.bat (version CUDA 12.6 fixee).
+# Les versions exactes sont a figer apres la premiere installation reussie (pip freeze).
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9
+pywebview>=5.0
+numpy
+soundfile>=0.12
+huggingface_hub>=0.25
+faster-whisper>=1.1
+pyannote.audio>=4.0
+transformers>=4.45

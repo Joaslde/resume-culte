@@ -1,0 +1,24 @@
+# Réglages et secrets
+.env
+.env.*
+!config.exemple.env
+.mcp.json
+
+# Données de l'église (enregistrements, transcriptions, résumés)
+donnees/
+
+# Modèles d'IA et Bible (téléchargés par installer.bat)
+modeles/
+*.db
+
+# Vue téléchargé à l'installation
+interface/vendor/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Divers
+*.log
+.claude/settings.local.json

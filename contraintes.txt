@@ -1,0 +1,3 @@
+# Empeche pip de remplacer PyTorch par une version qui ne gere plus la Quadro P4000.
+torch<2.15
+torchaudio<2.15

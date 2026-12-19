@@ -1,0 +1,106 @@
+# Todo
+
+## État actuel
+
+- **Date** : 19/12/2026
+- **Fait** : documentation `docs/`, code complet de la première version (service, étapes, interface, scripts d'installation). Vérifié sur le PC de dev sans rien installer : syntaxe Python et JavaScript, et tests des parties sans modèle (analyse des versets, repérage du message, base SQLite, mesure des erreurs). Les parties qui utilisent les modèles, FFmpeg en direct et pywebview n'ont jamais tourné.
+- **Où on en est** : phase 1 (dépôt) en cours, code des phases 3 à 7 écrit mais non testé (tests possibles seulement à l'église).
+- **Prochaine étape** : créer le dépôt GitHub privé et pousser (après accord de Joas), puis phase 2 à l'église (prise de son).
+- **Attend Joas** : accord pour le push, vérifications de la section « Avant de commencer », compte Hugging Face et acceptation des conditions de pyannote, trois enregistrements de cultes.
+- **Vigilance** : aucun code n'a tourné. Le premier passage à l'église servira de test (voir « à tester »). Vérifier à l'installation que PyTorch 2.14 cu126 et les versions de pyannote, transformers et faster-whisper s'entendent.
+
+Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
+
+## Avant de commencer (Joas)
+
+- [ ] Pilote NVIDIA de l'ordinateur de l'église (570 ou plus) et usage pendant le culte (projection, direct)
+- [ ] Console de son : sortie libre reliée à l'entrée ligne de l'ordinateur
+- [ ] Site WordPress : accès administrateur, HTTPS, catégorie « Résumés de culte »
+- [ ] Responsable qui relit les premiers résumés
+- [ ] Accord du pasteur (enregistrement et publication)
+- [ ] Trois enregistrements de cultes existants
+- [ ] Compte Hugging Face, jeton en lecture, conditions de `pyannote/speaker-diarization-community-1` acceptées
+- [ ] Formalités APDP et information de l'assemblée
+
+## Phase 0 : documentation
+
+- [x] `docs/projet.md`, `docs/cahier-des-charges.md`, `docs/todo.md`, `docs/lessons.md`, `docs/architecture.md`, `CLAUDE.md`
+
+## Phase 1 : dépôt
+
+- [x] Structure du dépôt (`service/`, `interface/`, `consignes/`, `outils/`)
+- [x] `.gitignore` (`.env`, `donnees/`, `modeles/`, `interface/vendor/`, `.venv/`)
+- [x] `config.exemple.env`, `requirements.txt`, `contraintes.txt`, `README.md`
+- [ ] Créer le dépôt GitHub privé et pousser (accord de Joas)
+- [ ] `git clone` réussi sur l'ordinateur de l'église
+
+## Phase 2 : prise de son (à l'église)
+
+- [x] Liste des entrées son : `python -m service.enregistrer --lister`
+- [x] Enregistrement d'essai en un fichier : `python -m service.enregistrer --essai 300`
+- [ ] Relier la console, choisir l'entrée dans `.env`, enregistrer un vrai culte (à tester)
+- [ ] Les deux voix (prédicateur et traducteur) s'entendent clairement
+
+## Phase 3 : tri français et fon
+
+- [x] `service/separer_voix.py` (pyannote, audio passé en mémoire pour éviter le décodeur de fichiers)
+- [x] `service/trier_langue.py` (mms-lid-512, comparaison `fra` / `fon`, repli sur la voix pour les passages courts, chevauchements peu sûrs)
+- [ ] Essai sur trois extraits de 10 minutes (à tester)
+- [ ] Aucune phrase en fon dans la transcription
+
+## Phase 4 : transcription
+
+- [x] `service/transcrire.py` (faster-whisper, `int8`, vocabulaire en consigne initiale, marquage des passages peu sûrs)
+- [x] `outils/mesurer_wer.py` (mots faux sur 100 et références bibliques)
+- [ ] Transcrire à la main 10 minutes de trois messages
+- [ ] Comparer whisper-large-v3-french, whisper-large-v3 et Voxtral (Voxtral : script à écrire si besoin)
+- [ ] Un modèle sous 10 mots faux sur 100
+
+## Phase 5 : résumé et versets
+
+- [x] `service/resumer.py` (Ollama, trois passages, schémas JSON, `num_ctx`, `think: false`, 3 essais, `keep_alive: 0`)
+- [x] Consignes : `consignes/reperage.md`, `consignes/notes.md`, `consignes/canevas_resume.md`, `consignes/vocabulaire.txt`
+- [x] `outils/creer_bible.py` (Louis Segond 1910 en SQLite)
+- [x] `service/verifier_versets.py` (référence existante et présente dans la transcription)
+- [ ] Compléter `consignes/vocabulaire.txt` (noms des pasteurs, nom de l'église)
+- [ ] Résumé de trois messages validés par le pasteur (à tester)
+
+## Découvert en route
+
+- [ ] Compresser `audio.wav` et les morceaux après traitement (disque : 0,7 To libre)
+- [ ] Alerte ou démarrage automatique le dimanche à heure fixe si personne ne clique
+- [ ] Bloquer les mises à jour Windows pendant le culte (heures d'activité, ou pause des mises à jour)
+- [ ] Icône `interface/icone.ico` pour le raccourci du bureau
+- [ ] Figer les versions dans `requirements.txt` après la première installation réussie (`donnees/versions.txt`)
+- [ ] Script de comparaison Voxtral (phase 4), si whisper-large-v3-french ne suffit pas
+
+## Phase 6 : enregistrement robuste
+
+- [x] Morceaux de 30 s, état du culte, reprise sous 4 h, arrêt après 30 min de silence ou 3 h 30
+- [x] Niveau du son en direct, alerte « aucun son », blocage de la mise en veille
+- [x] Assemblage des morceaux et trous notés dans les alertes
+- [ ] Débrancher l'ordinateur en plein enregistrement : reprise seule (à tester)
+- [ ] Réglages Windows : redémarrage au retour du courant (BIOS), session automatique, onduleur
+
+## Phase 7 : interface
+
+- [x] `service/api.py` (FastAPI), `service/application.py` (pywebview)
+- [x] `interface/` : bouton principal, niveau, liste, fiche, import, résumé modifiable, bouton publier grisé
+- [ ] Une personne de l'église s'en sert sans aide (à tester)
+
+## Phase 8 : installation à l'église
+
+- [x] `installer.bat`, `mettre_a_jour.bat`, `lancer_service.bat`
+- [ ] Installation réelle et essai de 5 minutes, puis essai sans internet (à tester)
+- [ ] Deux dimanches sans intervention
+
+## Phase 9 : canevas
+
+- [ ] Régler `consignes/canevas_resume.md` avec le pasteur
+
+## Phase 10 : publication
+
+- [x] `service/publier.py` : point d'entrée, désactivé tant que la configuration manque
+- [ ] Projet Supabase, table `cultes`, Edge Function WordPress
+- [ ] Requête quotidienne contre la pause Supabase
+- [ ] Activer le bouton « Publier sur le site »

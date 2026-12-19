@@ -1,0 +1,66 @@
+# Mots donnés à la transcription (un par ligne). Les lignes qui commencent par # sont ignorées.
+# Mettre en premier les plus importants : seuls les 800 premiers caractères sont utilisés.
+# À compléter : noms des pasteurs, nom exact de l'église, lieux, expressions courantes.
+# « Fondation EC » vient du nom du dossier : à corriger si l'église s'appelle autrement.
+Fondation EC
+Jésus-Christ
+Saint-Esprit
+Éternel
+alléluia
+amen
+Genèse
+Exode
+Lévitique
+Nombres
+Deutéronome
+Josué
+Juges
+Ruth
+Samuel
+Rois
+Chroniques
+Esdras
+Néhémie
+Esther
+Job
+Psaumes
+Proverbes
+Ecclésiaste
+Cantique des cantiques
+Ésaïe
+Jérémie
+Lamentations
+Ézéchiel
+Daniel
+Osée
+Joël
+Amos
+Abdias
+Jonas
+Michée
+Nahum
+Habacuc
+Sophonie
+Aggée
+Zacharie
+Malachie
+Matthieu
+Marc
+Luc
+Jean
+Actes
+Romains
+Corinthiens
+Galates
+Éphésiens
+Philippiens
+Colossiens
+Thessaloniciens
+Timothée
+Tite
+Philémon
+Hébreux
+Jacques
+Pierre
+Jude
+Apocalypse

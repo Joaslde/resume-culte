@@ -1,0 +1,318 @@
+import { createApp, ref, reactive, computed, onMounted, onUnmounted } from "./vendor/vue.esm-browser.prod.js";
+
+const LIBELLES = {
+  en_cours: "En cours",
+  transcription: "Transcription",
+  resume: "Résumé",
+  pret: "Prêt",
+  publie: "Publié",
+  erreur: "Erreur",
+};
+
+const ETAPES = {
+  assembler: "assemblage", audio: "préparation du son", voix: "séparation des voix",
+  langue: "tri des langues", transcription: "transcription", resume: "résumé", versets: "versets",
+};
+
+async function api(chemin, options = {}) {
+  const r = await fetch(chemin, options);
+  const texte = await r.text();
+  const donnees = texte ? JSON.parse(texte) : null;
+  if (!r.ok) {
+    const err = new Error(donnees?.detail?.message || donnees?.detail || r.statusText);
+    err.statut = r.status;
+    err.detail = donnees?.detail;
+    throw err;
+  }
+  return donnees;
+}
+
+function duree(secondes) {
+  const h = Math.floor(secondes / 3600);
+  const m = Math.floor((secondes % 3600) / 60);
+  const s = secondes % 60;
+  return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function dateLongue(iso) {
+  return new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+function horodatage(s) {
+  return duree(Math.floor(s));
+}
+
+createApp({
+  setup() {
+    const enreg = ref({ en_cours: false });
+    const systeme = ref({});
+    const cultes = ref([]);
+    const fiche = ref(null);
+    const brouillon = reactive({ theme: "", resume: "", points: "" });
+    const message = ref("");
+    const confirmation = ref(null);
+    const importer = reactive({ ouvert: false, date: new Date().toISOString().slice(0, 10), fichier: null, envoi: false, conflit: false });
+    const filtreDoutes = ref(false);
+    let minuteur;
+
+    const niveauPct = computed(() => {
+      const db = enreg.value.niveau_db ?? -100;
+      return Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+    });
+
+    const segmentsAffiches = computed(() => {
+      const segs = fiche.value?.transcription || [];
+      return filtreDoutes.value ? segs.filter((s) => s.peu_sur) : segs;
+    });
+
+    function afficher(texte) {
+      message.value = texte;
+      setTimeout(() => { if (message.value === texte) message.value = ""; }, 6000);
+    }
+
+    async function rafraichir() {
+      try {
+        enreg.value = await api("/api/enregistrement");
+        cultes.value = await api("/api/cultes");
+        if (fiche.value) {
+          const resume = cultes.value.find((c) => c.id === fiche.value.id);
+          if (resume && resume.statut !== fiche.value.statut) await ouvrir(fiche.value.id, false);
+        }
+      } catch (e) {
+        message.value = "Le service ne répond pas. Redémarrer l'ordinateur si cela dure.";
+      }
+    }
+
+    async function chargerSysteme() {
+      try { systeme.value = await api("/api/systeme"); } catch (e) { /* signalé par rafraichir */ }
+    }
+
+    async function ouvrir(id, remplirBrouillon = true) {
+      fiche.value = await api(`/api/cultes/${id}`);
+      if (remplirBrouillon) {
+        brouillon.theme = fiche.value.theme || "";
+        brouillon.resume = fiche.value.resume || "";
+        brouillon.points = (fiche.value.points_cles || []).join("\n");
+      }
+    }
+
+    function demander(texte, action) {
+      confirmation.value = { texte, action };
+    }
+
+    async function confirmer() {
+      const c = confirmation.value;
+      confirmation.value = null;
+      await c.action();
+    }
+
+    async function boutonPrincipal() {
+      if (!enreg.value.en_cours) {
+        try {
+          await api("/api/enregistrement/demarrer", { method: "POST" });
+          await rafraichir();
+        } catch (e) {
+          afficher("Impossible de démarrer : " + e.message);
+        }
+      } else {
+        demander("Terminer l'enregistrement du culte ? La transcription et le résumé démarreront ensuite.", async () => {
+          await api("/api/enregistrement/terminer", { method: "POST" });
+          afficher("Enregistrement terminé. Le traitement démarre.");
+          await rafraichir();
+        });
+      }
+    }
+
+    async function enregistrerFiche() {
+      const points = brouillon.points.split("\n").map((p) => p.trim()).filter(Boolean);
+      fiche.value = { ...fiche.value, ...(await api(`/api/cultes/${fiche.value.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: brouillon.theme, resume: brouillon.resume, points_cles: points }),
+      })), transcription: fiche.value.transcription };
+      afficher("Modifications enregistrées.");
+    }
+
+    async function relancer(refaire) {
+      await api(`/api/cultes/${fiche.value.id}/relancer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refaire_resume: refaire }),
+      });
+      afficher(refaire ? "Le résumé va être refait." : "Le traitement reprend.");
+      await rafraichir();
+      await ouvrir(fiche.value.id, false);
+    }
+
+    async function publierFiche() {
+      try {
+        await api(`/api/cultes/${fiche.value.id}/publier`, { method: "POST" });
+        afficher("Résumé publié.");
+      } catch (e) {
+        afficher(e.message);
+      }
+    }
+
+    async function envoyerImport(mode = "") {
+      if (!importer.fichier) return afficher("Choisir un fichier.");
+      const donnees = new FormData();
+      donnees.append("fichier", importer.fichier);
+      donnees.append("date_culte", importer.date);
+      donnees.append("mode", mode);
+      importer.envoi = true;
+      try {
+        const r = await api("/api/cultes/import", { method: "POST", body: donnees });
+        Object.assign(importer, { ouvert: false, fichier: null, conflit: false });
+        afficher("Fichier importé. Le traitement démarre.");
+        await rafraichir();
+        await ouvrir(r.culte_id);
+      } catch (e) {
+        if (e.statut === 409) importer.conflit = true;
+        else afficher("Import impossible : " + e.message);
+      } finally {
+        importer.envoi = false;
+      }
+    }
+
+    onMounted(() => {
+      rafraichir();
+      chargerSysteme();
+      minuteur = setInterval(rafraichir, 1000);
+      setInterval(chargerSysteme, 60000);
+    });
+    onUnmounted(() => clearInterval(minuteur));
+
+    return {
+      enreg, systeme, cultes, fiche, brouillon, message, confirmation, importer, filtreDoutes,
+      niveauPct, segmentsAffiches, LIBELLES, ETAPES,
+      boutonPrincipal, ouvrir, confirmer, enregistrerFiche, relancer, publierFiche, envoyerImport,
+      duree, dateLongue, horodatage,
+    };
+  },
+
+  template: `
+  <header class="entete">
+    <h1>Résumé du culte</h1>
+    <div class="infos" v-if="systeme.espace_faible">
+      <span class="alerte">Disque presque plein : {{ systeme.espace_libre_go }} Go libres</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <aside class="colonne">
+      <section class="carte enregistrement" :class="{ actif: enreg.en_cours }">
+        <button class="principal" :class="{ arreter: enreg.en_cours }" @click="boutonPrincipal">
+          {{ enreg.en_cours ? "Terminer le culte" : "Enregistrer le culte" }}
+        </button>
+        <template v-if="enreg.en_cours">
+          <div class="chrono"><span class="point"></span> {{ duree(enreg.duree_s) }}</div>
+          <div class="niveau"><div class="barre" :style="{ width: niveauPct + '%' }"></div></div>
+          <p v-if="enreg.alerte" class="alerte">{{ enreg.alerte }}</p>
+          <p class="discret">Entrée : {{ enreg.entree_son }}</p>
+        </template>
+        <button class="secondaire" @click="importer.ouvert = true" :disabled="enreg.en_cours">Importer un enregistrement</button>
+      </section>
+
+      <section class="carte liste">
+        <h2>Cultes</h2>
+        <p v-if="!cultes.length" class="discret">Aucun culte pour l'instant.</p>
+        <button v-for="c in cultes" :key="c.id" class="ligne" :class="{ choisi: fiche && fiche.id === c.id }" @click="ouvrir(c.id)">
+          <span class="date">{{ dateLongue(c.date_culte) }}</span>
+          <span class="theme">{{ c.theme || "Sans thème pour l'instant" }}</span>
+          <span class="statut" :class="c.statut">{{ LIBELLES[c.statut] }}<template v-if="c.etape && c.statut !== 'pret'"> : {{ ETAPES[c.etape] || c.etape }}</template></span>
+        </button>
+      </section>
+    </aside>
+
+    <section class="carte fiche" v-if="fiche">
+      <div class="fiche-entete">
+        <div>
+          <h2>{{ dateLongue(fiche.date_culte) }}</h2>
+          <span class="statut" :class="fiche.statut">{{ LIBELLES[fiche.statut] }}</span>
+          <span class="discret"> · {{ fiche.source === "import" ? "importé" : "enregistré" }}</span>
+        </div>
+        <div class="actions">
+          <button class="secondaire" v-if="fiche.statut === 'erreur'" @click="relancer(false)">Reprendre le traitement</button>
+          <button class="secondaire" v-if="fiche.statut === 'pret' || fiche.statut === 'publie'" @click="relancer(true)">Refaire le résumé</button>
+          <button class="publier" :disabled="!systeme.publication_active || fiche.statut !== 'pret'" @click="publierFiche"
+            :title="systeme.publication_active ? '' : 'Le site n\\'est pas encore connecté'">Publier sur le site</button>
+        </div>
+      </div>
+
+      <p v-if="fiche.erreur" class="alerte">Erreur : {{ fiche.erreur }}</p>
+      <ul v-if="fiche.alertes.length" class="alertes">
+        <li v-for="a in fiche.alertes" :key="a">{{ a }}</li>
+      </ul>
+
+      <audio v-if="fiche.audio" controls preload="none" :src="'/api/cultes/' + fiche.id + '/audio'"></audio>
+
+      <template v-if="fiche.statut === 'pret' || fiche.statut === 'publie'">
+        <label>Thème <span v-if="fiche.theme_deduit" class="etiquette">thème déduit</span></label>
+        <input v-model="brouillon.theme">
+        <label>Résumé</label>
+        <textarea v-model="brouillon.resume" rows="12"></textarea>
+        <label>Points à retenir (un par ligne)</label>
+        <textarea v-model="brouillon.points" rows="5"></textarea>
+        <button class="secondaire" @click="enregistrerFiche">Enregistrer les modifications</button>
+
+        <h3>Versets</h3>
+        <p v-if="!fiche.versets.length" class="discret">Aucun verset retenu.</p>
+        <div v-for="v in fiche.versets" :key="v.reference" class="verset">
+          <strong>{{ v.reference }}</strong>
+          <p v-if="v.texte">{{ v.texte }}</p>
+        </div>
+      </template>
+      <p v-else-if="fiche.statut !== 'erreur'" class="discret">Traitement en cours, le résumé apparaîtra ici.</p>
+
+      <div v-if="fiche.transcription.length">
+        <h3>Transcription
+          <label class="case"><input type="checkbox" v-model="filtreDoutes"> passages peu sûrs seulement</label>
+        </h3>
+        <div class="transcription">
+          <p v-for="(s, i) in segmentsAffiches" :key="i" :class="{ doute: s.peu_sur }" :title="s.raison || ''">
+            <span class="temps">{{ horodatage(s.debut) }}</span> {{ s.texte }}
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="carte fiche vide" v-else>
+      <p class="discret">Choisir un culte dans la liste.</p>
+    </section>
+  </main>
+
+  <div class="voile" v-if="importer.ouvert">
+    <div class="boite">
+      <h2>Importer un enregistrement</h2>
+      <label>Fichier audio ou vidéo</label>
+      <input type="file" accept="audio/*,video/*" @change="importer.fichier = $event.target.files[0]">
+      <label>Date du culte</label>
+      <input type="date" v-model="importer.date">
+      <template v-if="importer.conflit">
+        <p class="alerte">Un culte existe déjà à cette date.</p>
+        <div class="actions">
+          <button class="secondaire" @click="envoyerImport('remplacer')" :disabled="importer.envoi">Le remplacer</button>
+          <button class="secondaire" @click="envoyerImport('ajouter')" :disabled="importer.envoi">Ajouter un second culte</button>
+        </div>
+      </template>
+      <div class="actions">
+        <button class="secondaire" @click="importer.ouvert = false; importer.conflit = false">Annuler</button>
+        <button class="principal petit" v-if="!importer.conflit" @click="envoyerImport()" :disabled="importer.envoi">
+          {{ importer.envoi ? "Envoi..." : "Importer" }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="voile" v-if="confirmation">
+    <div class="boite">
+      <p>{{ confirmation.texte }}</p>
+      <div class="actions">
+        <button class="secondaire" @click="confirmation = null">Annuler</button>
+        <button class="principal petit arreter" @click="confirmer">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="message" v-if="message">{{ message }}</div>
+  `,
+}).mount("#app");
