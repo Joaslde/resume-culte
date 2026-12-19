@@ -64,3 +64,4 @@ Ce fichier résume les exigences vérifiables et tient le journal des décisions
 | 19/12/2026 | Prise de son : n'importe quel micro (intégré ou branché), rien à acheter. La sortie de la console devient une amélioration possible plus tard, si la transcription est mauvaise. |
 | 19/12/2026 | Le micro se choisit dans l'application, même pendant l'enregistrement, avec un indicateur de son en direct. Ce choix passe avant `.env`. |
 | 19/12/2026 | L'audio d'un culte peut être supprimé à la main une fois la transcription faite. Transcription et résumé sont gardés. |
+| 19/12/2026 | Si aucune prédication n'est reconnue, tout l'enregistrement est résumé, avec une alerte dans la fiche. |

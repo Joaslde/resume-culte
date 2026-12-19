@@ -35,3 +35,9 @@
 - **Cause** : sept entrées dans la liste, et un micro nommé « 7- USB Audio Device » : le 7 du nom a sans doute été pris pour le numéro de la liste.
 - **Solution** : choix du micro dans l'application avec le niveau en direct (`service/micros.py`), micro retrouvé même si son numéro change.
 - **Règle** : un réglage qui change souvent se fait dans l'application, avec un retour visible, pas dans un terminal.
+
+### 19/12/2026 : champs vides et traitement bloqué sur un essai court
+- **Ce qui s'est passé** : essai de 1 min 40 bien transcrit, puis « Aucun bloc n'a été reconnu comme la prédication » ; thème et résumé absents de la fiche ; la case « peu sûrs » vidait la transcription.
+- **Cause** : l'absence de prédication était une erreur bloquante ; les champs n'étaient pas remplis si la fiche était déjà ouverte à la fin du traitement ; la case filtrait même sans passage douteux.
+- **Solution** : résumé de tout l'enregistrement avec une alerte, champs remplis à chaque changement d'état et affichés même en erreur, case visible seulement s'il y a des passages à vérifier.
+- **Règle** : un doute du modèle donne une alerte, pas un blocage ; tester la fiche ouverte pendant le traitement.

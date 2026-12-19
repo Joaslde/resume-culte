@@ -171,6 +171,8 @@ def resumer(transcription_json: Path, dossier: Path) -> dict:
         alertes.append(f"{doutes} segments sur {len(segments)} sont peu sûrs et ont été écartés du résumé.")
 
     blocs = decouper_blocs(segments)
+    if not blocs:
+        raise ErreurResume("Tous les passages transcrits sont peu sûrs : aucun texte fiable à résumer.")
     assurer_ollama()
 
     # 1. Repérer
@@ -187,7 +189,9 @@ def resumer(transcription_json: Path, dossier: Path) -> dict:
 
     indices = choisir_message([r["categorie"] for r in reperage])
     if not indices:
-        raise ErreurResume("Aucun bloc n'a été reconnu comme la prédication.")
+        # Essai court ou culte atypique : résumer tout plutôt que bloquer, la relecture tranchera.
+        indices = list(range(len(blocs)))
+        alertes.append("Prédication non reconnue : le résumé porte sur tout l'enregistrement. À relire avec attention.")
     blocs_message = [blocs[i] for i in indices]
 
     # 2. Prendre des notes

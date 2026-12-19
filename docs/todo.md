@@ -4,10 +4,10 @@
 
 - **Date** : 19/12/2026
 - **Fait** : application installée sur l'ordinateur de l'église dans `C:\resume-culte`, modèles téléchargés, fenêtre ouverte. PyTorch 2.14.1+cu126 détecte la carte graphique.
-- **Où on en est** : premier essai fait à l'église. Enregistrement et séparation des voix passent ; le tri des langues a échoué (corrigé, à retester).
-- **Prochaine étape** : pousser, mettre à jour l'église, « Reprendre le traitement » sur l'essai, puis importer un vrai culte avec du fon.
+- **Où on en est** : à l'église, enregistrement, séparation des voix, tri des langues et transcription ont tourné sur un essai de 1 min 40. Le résumé s'arrêtait faute de prédication (corrigé, à retester).
+- **Prochaine étape** : pousser, mettre à jour l'église, « Reprendre le traitement », puis importer un vrai culte avec du fon.
 - **Attend Joas** : accord pour commiter et pousser ; test à l'église ; lettre du disque qui a de la place (C: n'a plus que 20,3 Go).
-- **Vigilance** : transcription et résumé n'ont pas encore tourné. Un culte de 2 h prend environ 0,5 Go.
+- **Vigilance** : résumé et tri du fon jamais vérifiés sur un vrai message. Durées de traitement estimées, pas mesurées.
 
 Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
@@ -77,7 +77,8 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
 - [~] Choix du micro dans l'application, pulsations du son en direct, micro débranché puis rebranché (`service/micros.py`, `service/enregistrer.py`, `interface/`) : testé avec un faux signal, à tester à l'église
 - [~] Bouton « Supprimer l'audio » qui garde transcription et résumé (`service/stockage.py`, `service/api.py`, fiche du culte) : à tester à l'église
-- [~] Erreur du tri des langues (`label2id` vide) corrigée dans `service/trier_langue.py` : à tester à l'église
+- [x] Erreur du tri des langues (`label2id` vide) corrigée dans `service/trier_langue.py`, transcription obtenue à l'église (19/12/2026)
+- [~] Résumé sans prédication reconnue, champs remplis en direct, case des passages à vérifier (`service/resumer.py`, `interface/app.js`) : à tester à l'église
 - [ ] Déplacer les données sur un disque avec de la place (`DOSSIER_DONNEES` dans `.env`)
 - [~] Téléchargement de la Bible refusé (403) : corrigé dans `outils/creer_bible.py`, reste à pousser
 - [ ] Compresser `audio.wav` et les morceaux après traitement (disque : 0,7 To libre)

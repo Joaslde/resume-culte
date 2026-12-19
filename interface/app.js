@@ -98,8 +98,10 @@ createApp({
 
     const segmentsAffiches = computed(() => {
       const segs = fiche.value?.transcription || [];
-      return filtreDoutes.value ? segs.filter((s) => s.peu_sur) : segs;
+      return filtreDoutes.value && nbDoutes.value ? segs.filter((s) => s.peu_sur) : segs;
     });
+
+    const nbDoutes = computed(() => (fiche.value?.transcription || []).filter((s) => s.peu_sur).length);
 
     function afficher(texte) {
       message.value = texte;
@@ -112,7 +114,7 @@ createApp({
         cultes.value = await api("/api/cultes");
         if (fiche.value) {
           const resume = cultes.value.find((c) => c.id === fiche.value.id);
-          if (resume && resume.statut !== fiche.value.statut) await ouvrir(fiche.value.id, false);
+          if (resume && resume.statut !== fiche.value.statut) await ouvrir(fiche.value.id);
         }
       } catch (e) {
         message.value = "Le service ne répond pas. Redémarrer l'ordinateur si cela dure.";
@@ -236,7 +238,7 @@ createApp({
 
     return {
       enreg, systeme, cultes, fiche, brouillon, message, confirmation, importer, filtreDoutes,
-      micros, niveaux, sonRecu, choisirMicro, segmentsAffiches, LIBELLES, ETAPES,
+      micros, niveaux, sonRecu, nbDoutes, choisirMicro, segmentsAffiches, LIBELLES, ETAPES,
       boutonPrincipal, ouvrir, confirmer, enregistrerFiche, relancer, supprimerAudio, publierFiche, envoyerImport,
       duree, dateLongue, horodatage,
     };
@@ -309,7 +311,7 @@ createApp({
       <audio v-if="fiche.audio" controls preload="none" :src="'/api/cultes/' + fiche.id + '/audio'"></audio>
       <button class="secondaire" v-if="fiche.audio_supprimable" @click="supprimerAudio">Supprimer l'audio ({{ Math.round(fiche.audio_mo) }} Mo)</button>
 
-      <template v-if="fiche.statut === 'pret' || fiche.statut === 'publie'">
+      <template v-if="fiche.statut === 'pret' || fiche.statut === 'publie' || (fiche.statut === 'erreur' && fiche.transcription.length)">
         <label>Thème <span v-if="fiche.theme_deduit" class="etiquette">thème déduit</span></label>
         <input v-model="brouillon.theme">
         <label>Résumé</label>
@@ -329,7 +331,7 @@ createApp({
 
       <div v-if="fiche.transcription.length">
         <h3>Transcription
-          <label class="case"><input type="checkbox" v-model="filtreDoutes"> passages peu sûrs seulement</label>
+          <label class="case" v-if="nbDoutes"><input type="checkbox" v-model="filtreDoutes"> N'afficher que les passages à vérifier ({{ nbDoutes }})</label>
         </h3>
         <div class="transcription">
           <p v-for="(s, i) in segmentsAffiches" :key="i" :class="{ doute: s.peu_sur }" :title="s.raison || ''">
