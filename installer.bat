@@ -22,15 +22,14 @@ where git >nul 2>nul || (
     echo Installation de Git...
     %WINGET% --id Git.Git
 )
-where ffmpeg >nul 2>nul || (
-    echo Installation de FFmpeg...
-    %WINGET% --id Gyan.FFmpeg
-)
+rem FFmpeg : copie locale dans le projet (winget refuse ce paquet en administrateur)
+if not exist ffmpeg\bin\ffmpeg.exe call :installer_ffmpeg || goto :erreur
 where ollama >nul 2>nul || (
     echo Installation d'Ollama...
     %WINGET% --id Ollama.Ollama
 )
 call :rafraichir_path
+set "PATH=%CD%\ffmpeg\bin;%PATH%"
 
 py -3.11 --version >nul 2>nul || (echo Python 3.11 introuvable : fermer cette fenetre et relancer installer.bat. & goto :erreur)
 where ffmpeg >nul 2>nul || (echo FFmpeg introuvable : fermer cette fenetre et relancer installer.bat. & goto :erreur)
@@ -101,6 +100,20 @@ echo Faire un essai de 5 minutes, puis couper internet et recommencer.
 echo ============================================================
 start "" .venv\Scripts\pythonw.exe -m service.application
 goto :fin
+
+:installer_ffmpeg
+echo Installation de FFmpeg (environ 100 Mo)...
+curl -L -f -o ffmpeg.zip https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip || exit /b 1
+if exist ffmpeg_tmp rmdir /s /q ffmpeg_tmp
+mkdir ffmpeg_tmp
+tar -xf ffmpeg.zip -C ffmpeg_tmp || exit /b 1
+if exist ffmpeg rmdir /s /q ffmpeg
+for /d %%d in (ffmpeg_tmp\ffmpeg-*) do move "%%d" ffmpeg >nul
+rmdir /s /q ffmpeg_tmp
+del ffmpeg.zip
+if not exist ffmpeg\bin\ffmpeg.exe (echo FFmpeg non installe. & exit /b 1)
+echo FFmpeg installe.
+exit /b 0
 
 :rafraichir_path
 for /f "usebackq delims=" %%p in (`powershell -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')"`) do set "PATH=%%p"

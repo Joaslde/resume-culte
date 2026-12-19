@@ -19,6 +19,11 @@ def _charger_env() -> None:
 
 _charger_env()
 
+# FFmpeg installé dans le projet par installer.bat
+_FFMPEG = RACINE / "ffmpeg" / "bin"
+if _FFMPEG.exists() and str(_FFMPEG) not in os.environ.get("PATH", ""):
+    os.environ["PATH"] = str(_FFMPEG) + os.pathsep + os.environ.get("PATH", "")
+
 # Modèles Hugging Face rangés dans le projet (pas dans le profil Windows de l'utilisateur).
 os.environ.setdefault("HF_HOME", str(RACINE / "modeles" / "hf"))
 # Les modèles sont téléchargés à l'installation : ensuite, aucun accès internet n'est tenté.

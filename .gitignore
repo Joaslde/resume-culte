@@ -22,3 +22,8 @@ __pycache__/
 # Divers
 *.log
 .claude/settings.local.json
+
+# FFmpeg telecharge par installer.bat
+ffmpeg/
+ffmpeg.zip
+ffmpeg_tmp/
