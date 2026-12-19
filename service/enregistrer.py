@@ -10,20 +10,17 @@ Usage en ligne de commande (phase 2) :
 """
 import argparse
 import json
-import math
-import re
 import subprocess
 import sys
 import threading
 import time
-from array import array
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import reglages, stockage
+from . import micros, reglages, stockage
+from .micros import SANS_FENETRE, lister_entrees
 
-TAUX_NIVEAU = 8000
-OCTETS_DEMI_SECONDE = TAUX_NIVEAU  # 0,5 s en 16 bits mono = 8000 octets
+SANS_DONNEES_S = 10  # micro débranché : FFmpeg peut rester bloqué sans s'arrêter
 
 # Blocage de la mise en veille (Windows)
 ES_CONTINUOUS = 0x80000000
@@ -37,42 +34,6 @@ def _bloquer_veille(actif: bool) -> None:
 
     etat = ES_CONTINUOUS | (ES_SYSTEM_REQUIRED if actif else 0)
     ctypes.windll.kernel32.SetThreadExecutionState(etat)
-
-
-def lister_entrees() -> list[str]:
-    """Noms des entrées son DirectShow connues de FFmpeg."""
-    r = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
-    noms, section_audio = [], False
-    for ligne in r.stderr.splitlines():
-        if "DirectShow audio devices" in ligne:
-            section_audio = True
-            continue
-        if "DirectShow video devices" in ligne:
-            section_audio = False
-            continue
-        if "Alternative name" in ligne:
-            continue
-        m = re.search(r'"(.+?)"(\s*\((audio|video|none)\))?', ligne)
-        if not m:
-            continue
-        type_ = m.group(3)
-        if type_ == "audio" or (type_ is None and section_audio):
-            noms.append(m.group(1))
-    return noms
-
-
-def _niveau_db(octets: bytes) -> float:
-    echantillons = array("h")
-    echantillons.frombytes(octets[: len(octets) - len(octets) % 2])
-    if not echantillons:
-        return -100.0
-    carre = sum(e * e for e in echantillons) / len(echantillons)
-    if carre <= 0:
-        return -100.0
-    return 20 * math.log10(math.sqrt(carre) / 32768)
 
 
 def _lire_etat(dossier: Path) -> dict:
@@ -98,6 +59,8 @@ class Enregistreur:
         self.niveau_db = -100.0
         self.dernier_son = 0.0
         self.dernier_signal = 0.0
+        self.derniere_donnee = 0.0
+        self.micro = ""
         self.alerte: str | None = None
         self._arret_demande = False
         self._verrou = threading.Lock()
@@ -113,7 +76,7 @@ class Enregistreur:
             "duree_s": int((datetime.now() - self.debut).total_seconds()) if en_cours and self.debut else 0,
             "niveau_db": round(self.niveau_db, 1) if en_cours else None,
             "alerte": self.alerte if en_cours else None,
-            "entree_son": reglages.ENTREE_SON,
+            "entree_son": self.micro,
         }
 
     # Démarrage et arrêt
@@ -122,8 +85,10 @@ class Enregistreur:
         with self._verrou:
             if self.culte_id is not None:
                 return self.culte_id
-            if not reglages.ENTREE_SON:
-                raise RuntimeError("Aucune entrée son dans le fichier .env (ENTREE_SON).")
+            if not micros.choisi():
+                raise RuntimeError("Aucun micro choisi.")
+            if micros.actuel(relire=True) is None:
+                raise RuntimeError(f"Le micro « {micros.choisi()} » n'est pas branché. Le brancher ou en choisir un autre.")
             date_culte = date_culte or datetime.now().date().isoformat()
             culte_id = stockage.creer(date_culte, "enregistrement", "en_cours")
             dossier = stockage.dossier(culte_id)
@@ -132,6 +97,13 @@ class Enregistreur:
             self.culte_id = culte_id
             self._lancer()
             return culte_id
+
+    def changer_micro(self) -> None:
+        """Passe au micro choisi sans quitter le culte en cours."""
+        with self._verrou:
+            if self.culte_id is not None:
+                self._arreter_ffmpeg()
+                self._lancer()
 
     def terminer(self, raison: str = "manuel") -> int | None:
         with self._verrou:
@@ -192,25 +164,24 @@ class Enregistreur:
         motif = str(dossier_morceaux / "%Y%m%d-%H%M%S.wav")
         return [
             "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-            "-f", "dshow", "-audio_buffer_size", "50", "-i", f"audio={reglages.ENTREE_SON}",
+            *micros.entree_ffmpeg(self.micro),
             "-map", "0:a", "-ac", "1", "-ar", str(reglages.TAUX), "-c:a", "pcm_s16le",
             "-f", "segment", "-segment_time", str(reglages.DUREE_MORCEAU_S),
             "-reset_timestamps", "1", "-strftime", "1", motif,
-            "-map", "0:a", "-ac", "1", "-ar", str(TAUX_NIVEAU), "-f", "s16le", "pipe:1",
+            *micros.sortie_niveau(),
         ]
 
     def _lancer(self) -> None:
         dossier_morceaux = stockage.dossier(self.culte_id) / "morceaux"
         dossier_morceaux.mkdir(exist_ok=True)
         self._arret_demande = False
-        maintenant = time.monotonic()
-        self.dernier_son = self.dernier_signal = maintenant
-        self.alerte = None
-        drapeaux = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+        self.micro = micros.actuel(relire=True) or micros.choisi()
+        self.niveau_db = -100.0
+        self.dernier_son = self.dernier_signal = self.derniere_donnee = time.monotonic()
         self.processus = subprocess.Popen(
             self._commande(dossier_morceaux),
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            creationflags=drapeaux,
+            creationflags=SANS_FENETRE,
         )
         threading.Thread(target=self._lire_niveau, args=(self.processus,), daemon=True).start()
         threading.Thread(target=self._surveiller, args=(self.processus,), daemon=True).start()
@@ -232,37 +203,40 @@ class Enregistreur:
 
     def _lire_niveau(self, p: subprocess.Popen) -> None:
         while True:
-            octets = p.stdout.read(OCTETS_DEMI_SECONDE)
-            if not octets:
+            octets = p.stdout.read(micros.OCTETS_NIVEAU)
+            if not octets or p is not self.processus:
                 return
-            db = _niveau_db(octets)
+            db = micros.niveau_db(octets)
             self.niveau_db = db
-            maintenant = time.monotonic()
+            maintenant = self.derniere_donnee = time.monotonic()
             if db > reglages.SEUIL_SON_DB:
                 self.dernier_son = maintenant
             if db > reglages.SEUIL_AUCUN_SON_DB:
                 self.dernier_signal = maintenant
-                if self.alerte and self.alerte.startswith("Aucun son"):
-                    self.alerte = None
+                self.alerte = None
 
     def _surveiller(self, p: subprocess.Popen) -> None:
         _bloquer_veille(True)
         try:
             while True:
                 time.sleep(2)
-                if self._arret_demande:
+                if self._arret_demande or p is not self.processus:
                     return
                 maintenant = time.monotonic()
+                if p.poll() is None and maintenant - self.derniere_donnee > SANS_DONNEES_S:
+                    p.kill()
+                    p.wait(timeout=5)
                 if p.poll() is not None:
                     erreur = p.stderr.read().decode("utf-8", "replace")[-300:] if p.stderr else ""
-                    self.alerte = "L'enregistrement s'est arrêté, nouvelle tentative. " + erreur.strip()
-                    time.sleep(10)
+                    self.niveau_db = -100.0
+                    self.alerte = "Le micro ne répond plus : vérifier qu'il est branché. Nouvel essai automatique. " + erreur.strip()
+                    time.sleep(5)
                     with self._verrou:
-                        if not self._arret_demande and self.culte_id is not None:
+                        if p is self.processus and not self._arret_demande and self.culte_id is not None:
                             self._lancer()
                     return
                 if maintenant - self.dernier_signal > 15:
-                    self.alerte = "Aucun son n'arrive : vérifier l'entrée son et la console."
+                    self.alerte = "Aucun son n'arrive : vérifier le micro ou en choisir un autre."
                 if maintenant - self.dernier_son > reglages.ARRET_SILENCE_MIN * 60:
                     threading.Thread(target=self.terminer, args=("silence",), daemon=True).start()
                     return
@@ -312,7 +286,7 @@ def assembler(culte_id: int) -> Path:
     subprocess.run(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(liste),
          "-ac", "1", "-ar", str(reglages.TAUX), "-c:a", "pcm_s16le", str(tmp)],
-        check=True,
+        check=True, creationflags=SANS_FENETRE,
     )
     tmp.replace(sortie)
     return sortie
@@ -324,7 +298,7 @@ def convertir(source: Path, sortie: Path) -> Path:
     subprocess.run(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source), "-vn",
          "-ac", "1", "-ar", str(reglages.TAUX), "-c:a", "pcm_s16le", str(tmp)],
-        check=True,
+        check=True, creationflags=SANS_FENETRE,
     )
     tmp.replace(sortie)
     return sortie
@@ -333,9 +307,9 @@ def convertir(source: Path, sortie: Path) -> Path:
 def _essai(secondes: int) -> None:
     sortie = reglages.DOSSIER_DONNEES / f"essai-{datetime.now():%Y%m%d-%H%M%S}.wav"
     sortie.parent.mkdir(parents=True, exist_ok=True)
-    print(f"Enregistrement de {secondes} s depuis « {reglages.ENTREE_SON} » vers {sortie}")
+    print(f"Enregistrement de {secondes} s depuis « {micros.choisi()} » vers {sortie}")
     subprocess.run(
-        ["ffmpeg", "-hide_banner", "-f", "dshow", "-i", f"audio={reglages.ENTREE_SON}",
+        ["ffmpeg", "-hide_banner", "-f", "dshow", "-i", f"audio={micros.choisi()}",
          "-t", str(secondes), "-ac", "1", "-ar", str(reglages.TAUX), str(sortie)],
         check=True,
     )

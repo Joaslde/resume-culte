@@ -9,6 +9,8 @@ const LIBELLES = {
   erreur: "Erreur",
 };
 
+const NB_BARRES = 32;
+
 const ETAPES = {
   assembler: "assemblage", audio: "préparation du son", voix: "séparation des voix",
   langue: "tri des langues", transcription: "transcription", resume: "résumé", versets: "versets",
@@ -53,12 +55,46 @@ createApp({
     const confirmation = ref(null);
     const importer = reactive({ ouvert: false, date: new Date().toISOString().slice(0, 10), fichier: null, envoi: false, conflit: false });
     const filtreDoutes = ref(false);
-    let minuteur;
+    const micros = reactive({ liste: [], actuel: null, choisi: "", erreur: "" });
+    const niveaux = ref(Array(NB_BARRES).fill(0));
+    const minuteurs = [];
 
-    const niveauPct = computed(() => {
-      const db = enreg.value.niveau_db ?? -100;
-      return Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
-    });
+    const sonRecu = computed(() => niveaux.value.slice(-10).some((n) => n > 12));
+
+    async function chargerMicros() {
+      if (document.hidden) return;
+      try {
+        const r = await api("/api/micros");
+        Object.assign(micros, { liste: r.micros, actuel: r.actuel, choisi: r.choisi });
+      } catch (e) { /* signalé par rafraichir */ }
+    }
+
+    async function choisirMicro(nom) {
+      try {
+        await api("/api/micro", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nom }),
+        });
+        niveaux.value = Array(NB_BARRES).fill(0);
+      } catch (e) {
+        afficher(e.message);
+      }
+      await chargerMicros();
+    }
+
+    // Une mesure à la fois : la suivante part quand la précédente est revenue.
+    async function suivreNiveau() {
+      if (!document.hidden) {
+        try {
+          const r = await api("/api/niveau");
+          micros.erreur = r.erreur || "";
+          const pct = Math.max(0, Math.min(100, ((r.niveau_db + 60) / 50) * 100));
+          niveaux.value = [...niveaux.value.slice(1), pct];
+        } catch (e) { /* signalé par rafraichir */ }
+      }
+      minuteurs[0] = setTimeout(suivreNiveau, 120);
+    }
 
     const segmentsAffiches = computed(() => {
       const segs = fiche.value?.transcription || [];
@@ -144,6 +180,21 @@ createApp({
       await ouvrir(fiche.value.id, false);
     }
 
+    function supprimerAudio() {
+      const { id, audio_mo: mo } = fiche.value;
+      demander(`Supprimer définitivement l'audio de ce culte (${Math.round(mo)} Mo) ? La transcription et le résumé sont gardés. Il ne sera plus possible de réécouter ni de refaire la transcription.`, async () => {
+        fiche.value.audio = false; // ferme le lecteur, qui bloque le fichier
+        try {
+          await api(`/api/cultes/${id}/audio`, { method: "DELETE" });
+          afficher("Audio supprimé.");
+        } catch (e) {
+          afficher(e.message);
+        }
+        await chargerSysteme();
+        await ouvrir(id, false);
+      });
+    }
+
     async function publierFiche() {
       try {
         await api(`/api/cultes/${fiche.value.id}/publier`, { method: "POST" });
@@ -177,15 +228,16 @@ createApp({
     onMounted(() => {
       rafraichir();
       chargerSysteme();
-      minuteur = setInterval(rafraichir, 1000);
-      setInterval(chargerSysteme, 60000);
+      chargerMicros();
+      suivreNiveau();
+      minuteurs.push(setInterval(rafraichir, 1000), setInterval(chargerSysteme, 60000), setInterval(chargerMicros, 10000));
     });
-    onUnmounted(() => clearInterval(minuteur));
+    onUnmounted(() => minuteurs.forEach(clearInterval));
 
     return {
       enreg, systeme, cultes, fiche, brouillon, message, confirmation, importer, filtreDoutes,
-      niveauPct, segmentsAffiches, LIBELLES, ETAPES,
-      boutonPrincipal, ouvrir, confirmer, enregistrerFiche, relancer, publierFiche, envoyerImport,
+      micros, niveaux, sonRecu, choisirMicro, segmentsAffiches, LIBELLES, ETAPES,
+      boutonPrincipal, ouvrir, confirmer, enregistrerFiche, relancer, supprimerAudio, publierFiche, envoyerImport,
       duree, dateLongue, horodatage,
     };
   },
@@ -206,10 +258,20 @@ createApp({
         </button>
         <template v-if="enreg.en_cours">
           <div class="chrono"><span class="point"></span> {{ duree(enreg.duree_s) }}</div>
-          <div class="niveau"><div class="barre" :style="{ width: niveauPct + '%' }"></div></div>
           <p v-if="enreg.alerte" class="alerte">{{ enreg.alerte }}</p>
-          <p class="discret">Entrée : {{ enreg.entree_son }}</p>
         </template>
+        <div class="micro">
+          <label for="micro">Micro</label>
+          <select id="micro" :value="micros.actuel || ''" @change="choisirMicro($event.target.value)">
+            <option value="" disabled>{{ micros.choisi ? "Non branché : " + micros.choisi : "Choisir un micro" }}</option>
+            <option v-for="m in micros.liste" :key="m" :value="m">{{ m }}</option>
+          </select>
+          <div class="ondes" :class="{ recu: sonRecu }" aria-hidden="true">
+            <span v-for="(n, i) in niveaux" :key="i" :style="{ height: Math.max(6, n) + '%' }"></span>
+          </div>
+          <p v-if="micros.erreur" class="alerte">{{ micros.erreur }}</p>
+          <p v-else class="discret etat-son">{{ sonRecu ? "Son reçu" : "Aucun son : parlez pour vérifier le micro" }}</p>
+        </div>
         <button class="secondaire" @click="importer.ouvert = true" :disabled="enreg.en_cours">Importer un enregistrement</button>
       </section>
 
@@ -245,6 +307,7 @@ createApp({
       </ul>
 
       <audio v-if="fiche.audio" controls preload="none" :src="'/api/cultes/' + fiche.id + '/audio'"></audio>
+      <button class="secondaire" v-if="fiche.audio_supprimable" @click="supprimerAudio">Supprimer l'audio ({{ Math.round(fiche.audio_mo) }} Mo)</button>
 
       <template v-if="fiche.statut === 'pret' || fiche.statut === 'publie'">
         <label>Thème <span v-if="fiche.theme_deduit" class="etiquette">thème déduit</span></label>

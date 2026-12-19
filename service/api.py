@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import enregistrer, publier, reglages, stockage
+from . import enregistrer, micros, publier, reglages, stockage
 from .audio import lire_json
 from .pipeline import FileTraitement, refaire_resume
 
@@ -26,6 +26,7 @@ journal = logging.getLogger("resume-culte")
 
 file_traitement: FileTraitement | None = None
 enregistreur: enregistrer.Enregistreur | None = None
+ecoute = micros.Ecoute()
 
 
 @asynccontextmanager
@@ -38,6 +39,7 @@ async def cycle(_app: FastAPI):
     file_traitement.reprendre_inacheves()
     journal.info("Service démarré sur le port %s", reglages.PORT)
     yield
+    ecoute.arreter()
     if enregistreur.etat()["en_cours"]:
         # Arrêt du service (extinction de Windows) : le culte reste « en cours » et reprendra.
         enregistreur._arret_demande = True
@@ -76,6 +78,7 @@ def etat_enregistrement():
 
 @app.post("/api/enregistrement/demarrer")
 def demarrer():
+    ecoute.arreter()
     try:
         culte_id = enregistreur.demarrer()
     except Exception as e:
@@ -88,9 +91,35 @@ def terminer():
     return {"culte_id": enregistreur.terminer("manuel")}
 
 
-@app.get("/api/entrees-son")
-def entrees_son():
-    return {"entrees": enregistrer.lister_entrees(), "choisie": reglages.ENTREE_SON}
+@app.get("/api/micros")
+def liste_micros():
+    noms = micros.lister_entrees()
+    return {"micros": noms, "choisi": micros.choisi(), "actuel": micros.retrouver(micros.choisi(), noms)}
+
+
+class ChoixMicro(BaseModel):
+    nom: str
+
+
+@app.post("/api/micro")
+def choisir_micro(c: ChoixMicro):
+    if c.nom not in micros.lister_entrees():
+        raise HTTPException(400, "Ce micro n'est plus branché.")
+    micros.choisir(c.nom)
+    enregistreur.changer_micro()
+    return {"actuel": c.nom}
+
+
+@app.get("/api/niveau")
+def niveau():
+    """Niveau du son en direct : celui de l'enregistrement, sinon celui du micro choisi."""
+    etat = enregistreur.etat()
+    if etat["en_cours"]:
+        return {"niveau_db": etat["niveau_db"], "erreur": None}
+    nom = micros.actuel()
+    if nom is None:
+        return {"niveau_db": -100.0, "erreur": "Le micro choisi n'est pas branché."}
+    return ecoute.niveau(nom)
 
 
 # Cultes
@@ -111,6 +140,8 @@ def fiche(culte_id: int):
     f = dossier / "transcription.json"
     culte["transcription"] = lire_json(f)["segments"] if f.exists() else []
     culte["audio"] = (dossier / "audio.wav").exists()
+    culte["audio_mo"] = round(stockage.taille_audio(culte_id) / 1e6, 1)
+    culte["audio_supprimable"] = culte["audio_mo"] > 0 and f.exists() and culte["statut"] in ("pret", "publie", "erreur")
     return culte
 
 
@@ -133,6 +164,17 @@ def audio(culte_id: int):
     if not f.exists():
         raise HTTPException(404, "Audio pas encore assemblé.")
     return FileResponse(f, media_type="audio/wav")
+
+
+@app.delete("/api/cultes/{culte_id}/audio")
+def supprimer_audio(culte_id: int):
+    if not fiche(culte_id)["audio_supprimable"]:
+        raise HTTPException(400, "L'audio est encore nécessaire : attendre la fin de la transcription.")
+    try:
+        stockage.supprimer_audio(culte_id)
+    except PermissionError:
+        raise HTTPException(409, "L'audio est en cours d'écoute. Le mettre en pause et réessayer.")
+    return {"ok": True}
 
 
 @app.post("/api/cultes/import")

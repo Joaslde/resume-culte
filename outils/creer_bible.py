@@ -21,7 +21,9 @@ def main() -> None:
         donnees = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     else:
         print("Téléchargement de la Louis Segond 1910...")
-        with urllib.request.urlopen(URL, timeout=300) as r:
+        # Le site répond 403 au nom de client par défaut de Python (Python-urllib)
+        requete = urllib.request.Request(URL, headers={"User-Agent": "resume-culte/1.0"})
+        with urllib.request.urlopen(requete, timeout=300) as r:
             donnees = json.loads(r.read().decode("utf-8"))
 
     cible = reglages.BIBLE_DB

@@ -15,6 +15,7 @@ Fermer la fenêtre n'arrête rien. Le numéro du service est dans `donnees/servi
 donnees/
   cultes.db               table cultes (SQLite)
   service.log
+  micro.json              micro choisi dans l'application (prioritaire sur ENTREE_SON)
   cultes/00012/
     etat.json             début, statut, reprises (enregistrement)
     morceaux/*.wav        morceaux de 30 s, nommés AAAAMMJJ-HHMMSS
@@ -46,6 +47,9 @@ Chaque étape charge son modèle, travaille, puis le libère (`liberer()`).
 FFmpeg lit l'entrée DirectShow et écrit deux sorties : morceaux WAV de 30 s, et un flux brut 8 kHz lu
 en direct pour le niveau et le silence. Arrêt : clic (avec confirmation), 30 min sous `SEUIL_SON_DB`,
 ou 3 h 30. Au démarrage du service, un culte « en cours » de moins de 4 h reprend dans le même dossier.
+
+Le micro est géré par `service/micros.py`. Hors enregistrement, `Ecoute` lit son niveau pour l'affichage, sans rien
+garder, et s'arrête quand la fenêtre est fermée ou réduite. Micro débranché : nouvel essai toutes les quelques secondes.
 
 ## Choix techniques
 

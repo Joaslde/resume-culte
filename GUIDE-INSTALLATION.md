@@ -90,7 +90,7 @@ Le script installe les bibliothèques puis télécharge les modèles. Comptez en
 **C6. Premier essai (10 min)**
 
 1. Demander à quelqu'un de parler normalement dans la salle (ou au micro de la salle).
-2. Cliquer sur **« Enregistrer le culte »**. La barre verte doit bouger avec la voix. Un message rouge « Aucun son » veut dire mauvaise entrée : relancer `C:\resume-culte\configurer.bat` pour en choisir une autre.
+2. Cliquer sur **« Enregistrer le culte »**. Les barres vertes doivent bouger avec la voix. Un message rouge « Aucun son » veut dire mauvaise entrée : choisir un autre micro dans la liste.
 3. Parler 5 minutes, puis cliquer sur **« Terminer le culte »** et confirmer.
 4. Le culte passe par « Transcription », puis « Résumé ». Sur 5 minutes de paroles sans vraie prédication, le résumé peut être vide ou en erreur « Aucun bloc reconnu comme la prédication » : c'est normal. L'important est que la transcription apparaisse.
 5. **Couper internet** (câble ou Wi-Fi) et recommencer les points 2 à 4. Tout doit marcher pareil.
@@ -154,10 +154,14 @@ Pour gagner du temps : prends 10 minutes du message, passe-les dans **ton propre
 
 Quand je modifie le code et qu'on l'a poussé sur GitHub :
 
-1. À l'église, double-cliquer sur **`C:\resume-culte\mettre_a_jour.bat`**.
+1. À l'église, fermer l'application, puis clic droit sur **`C:\resume-culte\mettre_a_jour.bat`** et **« Exécuter en tant qu'administrateur »**.
 2. C'est tout. Il refuse de se lancer pendant un enregistrement et le dimanche avant 14 h. Les cultes déjà enregistrés ne sont jamais touchés.
 
-Pour changer d'entrée son ou de jeton : double-cliquer sur **`C:\resume-culte\configurer.bat`**.
+Pour changer de micro : le choisir dans l'application, sous le bouton « Enregistrer le culte ». Les barres bougent quand il reçoit du son.
+
+Pour libérer de la place : dans la fiche d'un culte, **« Supprimer l'audio »**. La transcription et le résumé sont gardés.
+
+Pour changer de jeton : double-cliquer sur **`C:\resume-culte\configurer.bat`**.
 
 Pour changer de modèle de résumé (si le 4B manque de finesse) : ouvrir `C:\resume-culte\.env` avec le Bloc-notes, remplacer `MODELE_RESUME=qwen3.5:4b` par `MODELE_RESUME=qwen3.5:9b`, enregistrer, puis dans un terminal :
 
@@ -173,7 +177,7 @@ Ensuite, dans la fiche d'un culte, **« Refaire le résumé »**.
 
 1. Allumer l'ordinateur (en général, il est déjà allumé).
 2. Double-cliquer sur l'icône **« Resume du culte »**.
-3. Au début du culte : cliquer sur **« Enregistrer le culte »**. Vérifier que la **barre verte bouge**.
+3. Au début du culte : cliquer sur **« Enregistrer le culte »**. Vérifier que **les barres vertes bougent**.
    - Message rouge « Aucun son » : vérifier que le micro est branché et non coupé dans Windows.
 4. À la fin du culte : cliquer sur **« Terminer le culte »**, puis **« Confirmer »**.
    - Si vous oubliez, l'ordinateur s'arrête seul après 30 minutes de silence.
@@ -187,7 +191,7 @@ Ensuite, dans la fiche d'un culte, **« Refaire le résumé »**.
 
 | Problème | Que faire |
 | --- | --- |
-| « Aucun son » en rouge | Micro branché et non coupé (Paramètres, Système, Son, Entrée). Sinon `configurer.bat` pour choisir un autre micro. |
+| « Aucun son » en rouge | Micro branché et non coupé (Paramètres, Système, Son, Entrée). Sinon, choisir un autre micro dans l'application. |
 | La fenêtre dit « Le service ne répond pas » | Redémarrer l'ordinateur. Si ça continue, double-cliquer `lancer_service.bat` et m'envoyer une photo de la fenêtre noire. |
 | Un culte reste en « Erreur » | M'envoyer son `erreur.log`. Après correction, bouton « Reprendre le traitement » dans sa fiche. |
 | Le résumé invente ou oublie | Le corriger dans la fiche avant de publier, et me le dire : on ajustera la consigne ou le modèle. |

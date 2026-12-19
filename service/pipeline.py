@@ -86,6 +86,9 @@ def traiter(culte_id: int) -> None:
     for nom, fichier, statut in ETAPES:
         if (dossier / fichier).exists():
             continue
+        # Une fois la transcription faite, l'audio a pu être supprimé : on n'y revient pas.
+        if nom in ("audio", "voix", "langue") and (dossier / "transcription.json").exists():
+            continue
         stockage.modifier(culte_id, statut=statut, etape=nom, erreur=None)
         _executer(nom, culte, dossier)
     _ranger_resultat(culte_id, dossier)

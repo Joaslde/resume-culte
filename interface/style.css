@@ -77,8 +77,12 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .chrono { font-size: 32px; font-variant-numeric: tabular-nums; margin: 16px 0 10px; display: flex; align-items: center; gap: 10px; }
 .point { width: 14px; height: 14px; border-radius: 50%; background: var(--rouge); animation: clignote 1.2s infinite; }
 @keyframes clignote { 50% { opacity: 0.2; } }
-.niveau { height: 12px; background: #eceae5; border-radius: 6px; overflow: hidden; }
-.barre { height: 100%; background: var(--vert); transition: width 0.3s; }
+.micro label { margin-top: 18px; }
+.micro select { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--bord); border-radius: 8px; background: var(--carte); color: var(--texte); }
+.ondes { display: flex; align-items: center; gap: 3px; height: 48px; margin-top: 12px; }
+.ondes span { flex: 1; border-radius: 2px; background: #c9c5bc; transition: height 0.1s linear; }
+.ondes.recu span { background: var(--vert); }
+.etat-son { margin: 6px 0 0; font-size: 14px; }
 
 .liste { flex: 1; overflow-y: auto; min-height: 0; }
 .ligne {

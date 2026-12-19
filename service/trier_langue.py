@@ -28,8 +28,10 @@ def trier(audio_wav: Path, voix_json: Path, sortie: Path) -> dict:
     dev = appareil()
     extracteur = AutoFeatureExtractor.from_pretrained(nom)
     modele = Wav2Vec2ForSequenceClassification.from_pretrained(nom).to(dev).eval()
-    i_fra = modele.config.label2id["fra"]
-    i_fon = modele.config.label2id["fon"]
+    # La fiche du modèle laisse label2id vide (null) : seul id2label est rempli.
+    noms_langues = {int(i): langue for i, langue in modele.config.id2label.items()}
+    numeros = {langue: i for i, langue in noms_langues.items()}
+    i_fra, i_fon = numeros["fra"], numeros["fon"]
 
     for p in passages:
         duree = p["fin"] - p["debut"]
@@ -42,7 +44,7 @@ def trier(audio_wav: Path, voix_json: Path, sortie: Path) -> dict:
             logits = modele(**entrees).logits[0]
         deux = torch.stack([logits[i_fra], logits[i_fon]]).softmax(0)
         p["p_francais"] = round(float(deux[0]), 3)
-        p["langue_top"] = modele.config.id2label[int(logits.argmax())]
+        p["langue_top"] = noms_langues[int(logits.argmax())]
 
     del modele, extracteur
     liberer()

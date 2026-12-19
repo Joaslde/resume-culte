@@ -3,11 +3,11 @@
 ## État actuel
 
 - **Date** : 19/12/2026
-- **Fait** : documentation `docs/`, code complet de la première version (service, étapes, interface, scripts d'installation). Vérifié sur le PC de dev sans rien installer : syntaxe Python et JavaScript, et tests des parties sans modèle (analyse des versets, repérage du message, base SQLite, mesure des erreurs). Les parties qui utilisent les modèles, FFmpeg en direct et pywebview n'ont jamais tourné.
-- **Où on en est** : phase 1 (dépôt) en cours, code des phases 3 à 7 écrit mais non testé (tests possibles seulement à l'église).
-- **Prochaine étape** : Joas suit `GUIDE-INSTALLATION.md` (étape A chez lui, puis C à l'église avec une seule commande à coller).
-- **Attend Joas** : étapes A à E de `GUIDE-INSTALLATION.md` ; vérifications « Avant de commencer ».
-- **Vigilance** : aucun code n'a tourné. Le premier passage à l'église servira de test (voir « à tester »). Vérifier à l'installation que PyTorch 2.14 cu126 et les versions de pyannote, transformers et faster-whisper s'entendent.
+- **Fait** : application installée sur l'ordinateur de l'église dans `C:\resume-culte`, modèles téléchargés, fenêtre ouverte. PyTorch 2.14.1+cu126 détecte la carte graphique.
+- **Où on en est** : premier essai fait à l'église. Enregistrement et séparation des voix passent ; le tri des langues a échoué (corrigé, à retester).
+- **Prochaine étape** : pousser, mettre à jour l'église, « Reprendre le traitement » sur l'essai, puis importer un vrai culte avec du fon.
+- **Attend Joas** : accord pour commiter et pousser ; test à l'église ; lettre du disque qui a de la place (C: n'a plus que 20,3 Go).
+- **Vigilance** : transcription et résumé n'ont pas encore tourné. Un culte de 2 h prend environ 0,5 Go.
 
 Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
@@ -32,7 +32,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 - [x] `.gitignore` (`.env`, `donnees/`, `modeles/`, `interface/vendor/`, `.venv/`)
 - [x] `config.exemple.env`, `requirements.txt`, `contraintes.txt`, `README.md`
 - [x] Dépôt privé https://github.com/Joaslde/resume-culte créé et poussé (19/12/2026, 2 commits, `.gitattributes` pour les `.bat`)
-- [ ] `git clone` réussi sur l'ordinateur de l'église
+- [x] `git clone` réussi sur l'ordinateur de l'église (19/12/2026)
 
 ## Phase 1 bis : réduire le travail de Joas
 
@@ -75,6 +75,11 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
 ## Découvert en route
 
+- [~] Choix du micro dans l'application, pulsations du son en direct, micro débranché puis rebranché (`service/micros.py`, `service/enregistrer.py`, `interface/`) : testé avec un faux signal, à tester à l'église
+- [~] Bouton « Supprimer l'audio » qui garde transcription et résumé (`service/stockage.py`, `service/api.py`, fiche du culte) : à tester à l'église
+- [~] Erreur du tri des langues (`label2id` vide) corrigée dans `service/trier_langue.py` : à tester à l'église
+- [ ] Déplacer les données sur un disque avec de la place (`DOSSIER_DONNEES` dans `.env`)
+- [~] Téléchargement de la Bible refusé (403) : corrigé dans `outils/creer_bible.py`, reste à pousser
 - [ ] Compresser `audio.wav` et les morceaux après traitement (disque : 0,7 To libre)
 - [ ] Alerte ou démarrage automatique le dimanche à heure fixe si personne ne clique
 - [ ] Bloquer les mises à jour Windows pendant le culte (heures d'activité, ou pause des mises à jour)
@@ -99,7 +104,8 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 ## Phase 8 : installation à l'église
 
 - [x] `installer.bat`, `mettre_a_jour.bat`, `lancer_service.bat`
-- [ ] Installation réelle et essai de 5 minutes, puis essai sans internet (à tester)
+- [x] Installation réelle : `installer.bat` terminé, application ouverte (19/12/2026)
+- [ ] Essai de 5 minutes, puis essai sans internet (à tester)
 - [ ] Deux dimanches sans intervention
 
 ## Phase 9 : canevas

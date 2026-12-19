@@ -1,5 +1,6 @@
 """Base SQLite des cultes et dossiers sur le disque."""
 import json
+import shutil
 import sqlite3
 import threading
 from datetime import datetime
@@ -120,8 +121,21 @@ def ajouter_alerte(culte_id: int, message: str) -> None:
 
 
 def supprimer(culte_id: int) -> None:
-    import shutil
-
     with _verrou, _connexion() as con:
         con.execute("DELETE FROM cultes WHERE id=?", (culte_id,))
     shutil.rmtree(reglages.DOSSIER_CULTES / f"{culte_id:05d}", ignore_errors=True)
+
+
+def _fichiers_audio(culte_id: int) -> list[Path]:
+    d = dossier(culte_id)
+    return [f for f in (d / "audio.wav", *d.glob("source.*"), *(d / "morceaux").glob("*.wav")) if f.exists()]
+
+
+def taille_audio(culte_id: int) -> int:
+    return sum(f.stat().st_size for f in _fichiers_audio(culte_id))
+
+
+def supprimer_audio(culte_id: int) -> None:
+    """Efface l'audio (assemblé, importé, morceaux). La transcription et le résumé restent."""
+    for f in _fichiers_audio(culte_id):  # audio.wav d'abord : s'il est en cours d'écoute, rien n'est effacé
+        f.unlink()

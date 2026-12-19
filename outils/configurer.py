@@ -59,6 +59,7 @@ def choisir_entree(actuelle: str) -> str:
         conseil = "   <- micro ou entree son" if any(m in nom.lower() for m in mots_conseilles) else ""
         actif = "   (choix actuel)" if nom == actuelle else ""
         print(f"  {i}. {nom}{conseil}{actif}")
+    print("Taper le numéro du début de ligne (pas celui écrit entre parenthèses dans le nom).")
     print("Choisir le micro à utiliser (celui de l'ordinateur ou un micro branché).")
     while True:
         rep = input(f"Numéro (1 à {len(entrees)}, Entrée pour garder le choix actuel) : ").strip()
@@ -126,6 +127,10 @@ def main() -> None:
     lignes = remplacer(lignes, "ENTREE_SON", entree)
     lignes = remplacer(lignes, "HF_TOKEN", jeton)
     env.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    if entree:
+        from service import micros
+
+        micros.choisir(entree)
     print(f"\nRéglages enregistrés dans {env}")
 
 
