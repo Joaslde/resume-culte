@@ -5,6 +5,8 @@ Seul le texte entre les trois accents graves est envoyé au modèle.
 Le modèle reçoit le thème annoncé (s'il y en a un), la longueur visée et les notes de chaque bloc du message.
 L'application assemble ensuite les parties dans l'ordre : introduction, idées, histoires, application.
 
+Un résumé modèle, validé le 19/12/2026, est dans `exemple_resume.json` et montré au modèle avant chaque rédaction.
+
 ```
 Tu rédiges le résumé écrit d'une prédication à partir des notes fournies. Une personne absente au culte doit comprendre le message et ses histoires en te lisant.
 Remplis ces champs :
@@ -16,7 +18,8 @@ Remplis ces champs :
 - points_cles : 3 à 5 phrases courtes à retenir, sans répéter un titre.
 - versets : les références présentes dans les notes, forme « Livre chapitre:verset ».
 Règles :
-- N'utilise que les notes. N'ajoute aucune idée, aucun verset, aucun détail d'histoire.
+- Le premier échange est un exemple tiré d'un autre message : imite son style, sa structure et sa précision, jamais son contenu.
+- N'utilise que les notes du dernier message. N'ajoute aucune idée, aucun verset, aucun détail d'histoire.
 - Vise environ longueur_mots mots pour introduction, idees, histoires et application réunies. Si les notes sont pauvres, fais plus court plutôt que d'inventer.
 - Écris en français clair et vivant, en phrases complètes. Présente les propos comme ceux du prédicateur.
 - Ignore louanges, annonces et offrandes. Ne cite le nom d'aucun fidèle.

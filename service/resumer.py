@@ -100,10 +100,22 @@ def assurer_ollama() -> None:
     raise ErreurResume("Ollama ne répond pas à " + reglages.OLLAMA_URL)
 
 
-def _discuter(consigne: str, texte: str, schema: dict) -> dict:
+def _exemple() -> list[dict]:
+    """Résumé modèle validé par l'église, montré comme un échange déjà fait. Facultatif."""
+    f = reglages.DOSSIER_CONSIGNES / "exemple_resume.json"
+    if not f.exists():
+        return []
+    ex = lire_json(f)
+    return [
+        {"role": "user", "content": json.dumps(ex["entree"], ensure_ascii=False, indent=1)},
+        {"role": "assistant", "content": json.dumps(ex["sortie"], ensure_ascii=False)},
+    ]
+
+
+def _discuter(consigne: str, texte: str, schema: dict, exemple: list[dict] | None = None) -> dict:
     corps = {
         "model": reglages.MODELE_RESUME,
-        "messages": [{"role": "system", "content": consigne}, {"role": "user", "content": texte}],
+        "messages": [{"role": "system", "content": consigne}, *(exemple or []), {"role": "user", "content": texte}],
         "stream": False,
         "think": False,
         "format": schema,
@@ -245,7 +257,7 @@ def resumer(transcription_json: Path, dossier: Path) -> dict:
         "theme_annonce": themes[0] if themes else "",
         "notes": [{k: n.get(k, []) for k in ("idees", "exemples", "applications", "versets")} for n in notes],
     }
-    resume = _discuter(_consigne("canevas_resume.md"), json.dumps(entree, ensure_ascii=False, indent=1), SCHEMA_RESUME)
+    resume = _discuter(_consigne("canevas_resume.md"), json.dumps(entree, ensure_ascii=False, indent=1), SCHEMA_RESUME, _exemple())
     liberer_modele()
     resume["resume"] = assembler_texte(resume)
 

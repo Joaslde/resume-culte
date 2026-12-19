@@ -43,3 +43,8 @@
 - **Cause** : l'absence de prédication était une erreur bloquante ; les champs n'étaient pas remplis si la fiche était déjà ouverte à la fin du traitement ; la case filtrait même sans passage douteux.
 - **Solution** : résumé de tout l'enregistrement avec une alerte, champs remplis à chaque changement d'état et affichés même en erreur, case visible seulement s'il y a des passages à vérifier.
 - **Règle** : un doute du modèle donne une alerte, pas un blocage ; tester la fiche ouverte pendant le traitement.
+
+### 19/12/2026 : Hébreux 4:13 retiré à tort
+- **Cause** : la transcription écrit « Hébreu 4, 13 », sans le x final, et le nom du livre n'était pas reconnu.
+- **Solution** : `service/livres.py` accepte les noms de livres sans leur s ou x final.
+- **Règle** : comparer les noms comme ils s'entendent, pas comme ils s'écrivent.

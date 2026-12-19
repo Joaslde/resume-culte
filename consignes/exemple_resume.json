@@ -1,0 +1,50 @@
+{
+  "entree": {
+    "longueur_mots": 200,
+    "theme_annonce": "",
+    "notes": [
+      {
+        "idees": [
+          "Notre crainte de Dieu se voit dans le secret : qui sommes-nous quand nous sommes seuls et certains de ne pas être découverts ?",
+          "Beaucoup de chrétiens changent de méthode pour ne pas être découverts, pas de vie. Ils sont plus discrets, pas plus saints. Dieu appelle à renoncer au péché, pas à mieux le cacher.",
+          "Nulle créature n'est cachée devant Dieu, à qui nous devons rendre compte."
+        ],
+        "exemples": [
+          "Joseph est seul, loin des siens. La femme de Potiphar le sollicite jour après jour et tout est réuni pour qu'il pèche sans que personne ne le sache. Il ne se demande pas si cela se verra, mais comment il ferait un aussi grand mal et pécherait contre Dieu. Il sait que Dieu voit tout. Il préfère perdre son vêtement plutôt que son intégrité."
+        ],
+        "applications": [
+          "Renoncer à un avantage pour rester fidèle à Dieu plutôt que réussir coûte que coûte en lui désobéissant."
+        ],
+        "versets": [
+          "Hébreux 4:13"
+        ]
+      }
+    ]
+  },
+  "sortie": {
+    "theme": "La vraie crainte de Dieu se voit dans le secret",
+    "theme_deduit": true,
+    "introduction": "Qui sommes-nous vraiment quand nous sommes seuls, quand personne ne nous surveille et que nous sommes certains de ne pas être découverts ? Pour le prédicateur, c'est là que se mesure notre crainte de Dieu.",
+    "idees": [
+      {
+        "titre": "Cacher son péché n'est pas y renoncer",
+        "texte": "Beaucoup de chrétiens ne changent pas de vie, ils changent seulement de méthode. Ils deviennent plus discrets, mais pas plus purs ni plus saints. Or Dieu ne nous appelle pas à mieux cacher nos péchés : il nous appelle à y renoncer. Rien ne lui échappe, comme le rappelle Hébreux 4:13, et c'est à lui que nous devrons rendre compte."
+      }
+    ],
+    "histoires": [
+      {
+        "titre": "Joseph, seul face à la tentation",
+        "texte": "Joseph est loin des siens. Jour après jour, la femme de Potiphar le sollicite, et tout est réuni pour qu'il pèche sans que personne ne le sache. Pourtant, il ne se demande pas : « Est-ce que cela se verra ? » Il demande : « Comment ferais-je un aussi grand mal et pécherais-je contre Dieu ? » Personne ne le voit, mais il sait que Dieu voit tout. Il préfère perdre son vêtement plutôt que son intégrité."
+      }
+    ],
+    "application": "Certaines choses, quelle que soit leur valeur, méritent d'être perdues si c'est le prix de notre intégrité. Mieux vaut renoncer à un avantage pour rester fidèle à Dieu que réussir coûte que coûte en lui désobéissant.",
+    "points_cles": [
+      "Notre vraie crainte de Dieu se voit quand personne ne nous regarde.",
+      "Être plus discret ne rend pas plus saint.",
+      "La bonne question n'est pas « Est-ce que cela se verra ? », mais « Est-ce que je pèche contre Dieu ? »"
+    ],
+    "versets": [
+      "Hébreux 4:13"
+    ]
+  }
+}

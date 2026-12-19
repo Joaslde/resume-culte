@@ -89,11 +89,17 @@ def normaliser(texte: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def _sans_pluriel(forme: str) -> str:
+    """La transcription oublie souvent la lettre muette finale : « Hébreu », « Romain »."""
+    return forme[:-1] if len(forme) >= 5 and forme[-1] in "sx" else forme
+
+
 def _table() -> dict[str, int]:
     table = {}
     for nr, nom, autres in LIVRES:
         for forme in [nom, *autres]:
             table[normaliser(forme)] = nr
+            table.setdefault(_sans_pluriel(normaliser(forme)), nr)
     return table
 
 
@@ -115,4 +121,5 @@ def formes_longues(nr: int) -> list[str]:
     formes = {normaliser(nom)}
     formes.add(re.sub(r"^[1-3] ", "", normaliser(nom)))
     formes.update(normaliser(a) for a in autres if len(a.replace(" ", "")) >= 5)
+    formes |= {_sans_pluriel(f) for f in formes}
     return sorted(formes, key=len, reverse=True)

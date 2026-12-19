@@ -5,9 +5,9 @@
 - **Date** : 19/12/2026
 - **Fait** : application installée sur l'ordinateur de l'église dans `C:\resume-culte`, modèles téléchargés, fenêtre ouverte. PyTorch 2.14.1+cu126 détecte la carte graphique.
 - **Où on en est** : à l'église, un essai de 50 s est allé jusqu'au résumé (transcription jugée parfaite par Joas).
-- **Prochaine étape** : essai sur une prédication plus longue avec des versets, essai internet coupé, puis un vrai culte avec du fon.
-- **Attend Joas** : résultat de ces essais ; accord pour pousser l'arrêt des statistiques de pyannote ; lettre du disque qui a de la place (C: n'a plus que 20,3 Go).
-- **Vigilance** : tri du fon et fonctionnement sans internet pas encore vérifiés. Durées estimées, pas mesurées.
+- **Prochaine étape** : mettre à jour l'église, juger le nouveau résumé sur un autre message que celui de l'exemple.
+- **Attend Joas** : ce résultat ; le diagnostic de l'enregistrement où le fon a été transcrit ; essai internet coupé ; lettre du disque qui a de la place (C: n'a plus que 20,3 Go).
+- **Vigilance** : durée mesurée sur 3 min 20 d'audio : 1 min 38 (voix 10 s, langues 18 s, transcription 32 s, résumé 37 s). Estimation pour 2 h : 35 à 50 min.
 
 Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
@@ -75,6 +75,9 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
 ## Découvert en route
 
+- [~] Noms de livres sans s ou x final reconnus, « Hébreu 4, 13 » (`service/livres.py`) : testé ici, à tester à l'église
+- [x] Résumé modèle validé par Joas et ajouté comme exemple (`consignes/exemple_resume.json`, `service/resumer.py`)
+- [ ] Vérifier à l'église, sur un autre message, que Qwen suit le style sans recopier l'histoire de Joseph
 - [~] Texte sélectionnable, boutons pour copier résumé, transcription et diagnostic (`interface/app.js`, `service/diagnostic.py`) : à tester à l'église
 - [~] Consigne de résumé refaite : structure, longueur, histoires racontées (`consignes/`, `service/resumer.py`) : qualité à juger à l'église avec « Refaire le résumé »
 - [~] Case « Orateur » (accueil, import, fiche, liste, copie ; colonne ajoutée à la base existante) : à tester à l'église
