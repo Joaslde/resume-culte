@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import enregistrer, micros, publier, reglages, stockage
+from . import diagnostic, enregistrer, micros, publier, reglages, stockage
 from .audio import lire_json
 from .pipeline import FileTraitement, refaire_resume
 
@@ -143,6 +143,12 @@ def fiche(culte_id: int):
     culte["audio_mo"] = round(stockage.taille_audio(culte_id) / 1e6, 1)
     culte["audio_supprimable"] = culte["audio_mo"] > 0 and f.exists() and culte["statut"] in ("pret", "publie", "erreur")
     return culte
+
+
+@app.get("/api/cultes/{culte_id}/diagnostic")
+def texte_diagnostic(culte_id: int):
+    _culte_ou_404(culte_id)
+    return {"texte": diagnostic.composer(stockage.dossier(culte_id))}
 
 
 class Modification(BaseModel):

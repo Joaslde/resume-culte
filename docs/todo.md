@@ -4,10 +4,10 @@
 
 - **Date** : 19/12/2026
 - **Fait** : application installée sur l'ordinateur de l'église dans `C:\resume-culte`, modèles téléchargés, fenêtre ouverte. PyTorch 2.14.1+cu126 détecte la carte graphique.
-- **Où on en est** : à l'église, enregistrement, séparation des voix, tri des langues et transcription ont tourné sur un essai de 1 min 40. Le résumé s'arrêtait faute de prédication (corrigé, à retester).
-- **Prochaine étape** : pousser, mettre à jour l'église, « Reprendre le traitement », puis importer un vrai culte avec du fon.
-- **Attend Joas** : accord pour commiter et pousser ; test à l'église ; lettre du disque qui a de la place (C: n'a plus que 20,3 Go).
-- **Vigilance** : résumé et tri du fon jamais vérifiés sur un vrai message. Durées de traitement estimées, pas mesurées.
+- **Où on en est** : à l'église, un essai de 50 s est allé jusqu'au résumé (transcription jugée parfaite par Joas).
+- **Prochaine étape** : essai sur une prédication plus longue avec des versets, essai internet coupé, puis un vrai culte avec du fon.
+- **Attend Joas** : résultat de ces essais ; accord pour pousser l'arrêt des statistiques de pyannote ; lettre du disque qui a de la place (C: n'a plus que 20,3 Go).
+- **Vigilance** : tri du fon et fonctionnement sans internet pas encore vérifiés. Durées estimées, pas mesurées.
 
 Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
@@ -75,6 +75,12 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
 ## Découvert en route
 
+- [~] Texte sélectionnable, boutons pour copier résumé, transcription et diagnostic (`interface/app.js`, `service/diagnostic.py`) : à tester à l'église
+- [ ] Refaire la consigne de résumé : structure, longueur, histoires racontées (attend une vraie transcription)
+- [ ] Fon transcrit en faux français : comprendre pourquoi le tri le laisse passer (attend le diagnostic)
+- [ ] Rubrique séparée « Versets en lien avec le message », jamais présentés comme cités
+- [ ] Accélérer la transcription, après mesure des durées réelles
+- [~] Statistiques d'usage de pyannote coupées (`service/reglages.py`) : reste à pousser
 - [~] Choix du micro dans l'application, pulsations du son en direct, micro débranché puis rebranché (`service/micros.py`, `service/enregistrer.py`, `interface/`) : testé avec un faux signal, à tester à l'église
 - [~] Bouton « Supprimer l'audio » qui garde transcription et résumé (`service/stockage.py`, `service/api.py`, fiche du culte) : à tester à l'église
 - [x] Erreur du tri des langues (`label2id` vide) corrigée dans `service/trier_langue.py`, transcription obtenue à l'église (19/12/2026)

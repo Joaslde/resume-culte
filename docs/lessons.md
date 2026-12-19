@@ -11,6 +11,8 @@
 - Certains sites refusent (403) le client par défaut de Python : toujours envoyer un `User-Agent` avec `urllib`.
 - mms-lid-512 : `label2id` est vide dans la fiche du modèle, utiliser `id2label`.
 - Windows met un numéro dans le nom des micros (« 7- USB Audio Device ») et peut le changer au rebranchement : ne pas le comparer tel quel.
+- pyannote envoie des statistiques d'usage par défaut (pas l'audio) : `PYANNOTE_METRICS_ENABLED=0` dans `service/reglages.py`.
+- pywebview bloque la sélection du texte par défaut : `text_select=True` dans `create_window`.
 
 ## Entrées
 

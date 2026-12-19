@@ -44,7 +44,7 @@ def main() -> None:
             if service_actif():
                 break
             time.sleep(0.5)
-    webview.create_window("Résumé du culte", URL, width=1280, height=820, min_size=(900, 600))
+    webview.create_window("Résumé du culte", URL, width=1280, height=820, min_size=(900, 600), text_select=True)
     webview.start()
 
 

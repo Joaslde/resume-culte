@@ -29,6 +29,8 @@ os.environ.setdefault("HF_HOME", str(RACINE / "modeles" / "hf"))
 # Les modèles sont téléchargés à l'installation : ensuite, aucun accès internet n'est tenté.
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", os.environ["HF_HUB_OFFLINE"])
+# pyannote envoie par défaut des statistiques d'usage (durée des fichiers, nombre de voix demandé).
+os.environ.setdefault("PYANNOTE_METRICS_ENABLED", "0")
 
 
 def texte(nom: str, defaut: str = "") -> str:

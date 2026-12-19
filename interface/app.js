@@ -44,6 +44,21 @@ function horodatage(s) {
   return duree(Math.floor(s));
 }
 
+async function mettreDansPressePapier(texte) {
+  try {
+    await navigator.clipboard.writeText(texte);
+  } catch (e) { // fenêtre qui refuse l'accès direct : ancienne méthode
+    const zone = document.createElement("textarea");
+    zone.value = texte;
+    zone.style.position = "fixed";
+    document.body.append(zone);
+    zone.select();
+    const ok = document.execCommand("copy");
+    zone.remove();
+    if (!ok) throw new Error("copie refusée");
+  }
+}
+
 createApp({
   setup() {
     const enreg = ref({ en_cours: false });
@@ -182,6 +197,30 @@ createApp({
       await ouvrir(fiche.value.id, false);
     }
 
+    async function copier(quoi) {
+      const f = fiche.value;
+      try {
+        let texte;
+        if (quoi === "transcription") {
+          texte = f.transcription.map((s) => `[${horodatage(s.debut)}] ${s.texte}${s.peu_sur ? " [à vérifier]" : ""}`).join("\n");
+        } else if (quoi === "resume") {
+          const points = brouillon.points.split("\n").map((p) => p.trim()).filter(Boolean);
+          texte = [
+            brouillon.theme,
+            brouillon.resume,
+            points.length ? "Points à retenir\n" + points.map((p) => "- " + p).join("\n") : "",
+            f.versets.length ? "Versets\n" + f.versets.map((v) => [v.reference, v.texte].filter(Boolean).join(" : ")).join("\n") : "",
+          ].filter(Boolean).join("\n\n");
+        } else {
+          texte = (await api(`/api/cultes/${f.id}/diagnostic`)).texte;
+        }
+        await mettreDansPressePapier(texte);
+        afficher("Copié. Coller avec Ctrl+V.");
+      } catch (e) {
+        afficher("Copie impossible : " + e.message);
+      }
+    }
+
     function supprimerAudio() {
       const { id, audio_mo: mo } = fiche.value;
       demander(`Supprimer définitivement l'audio de ce culte (${Math.round(mo)} Mo) ? La transcription et le résumé sont gardés. Il ne sera plus possible de réécouter ni de refaire la transcription.`, async () => {
@@ -239,7 +278,7 @@ createApp({
     return {
       enreg, systeme, cultes, fiche, brouillon, message, confirmation, importer, filtreDoutes,
       micros, niveaux, sonRecu, nbDoutes, choisirMicro, segmentsAffiches, LIBELLES, ETAPES,
-      boutonPrincipal, ouvrir, confirmer, enregistrerFiche, relancer, supprimerAudio, publierFiche, envoyerImport,
+      boutonPrincipal, ouvrir, confirmer, enregistrerFiche, relancer, copier, supprimerAudio, publierFiche, envoyerImport,
       duree, dateLongue, horodatage,
     };
   },
@@ -319,6 +358,7 @@ createApp({
         <label>Points à retenir (un par ligne)</label>
         <textarea v-model="brouillon.points" rows="5"></textarea>
         <button class="secondaire" @click="enregistrerFiche">Enregistrer les modifications</button>
+        <button class="secondaire suite" @click="copier('resume')">Copier le résumé</button>
 
         <h3>Versets</h3>
         <p v-if="!fiche.versets.length" class="discret">Aucun verset retenu.</p>
@@ -333,6 +373,8 @@ createApp({
         <h3>Transcription
           <label class="case" v-if="nbDoutes"><input type="checkbox" v-model="filtreDoutes"> N'afficher que les passages à vérifier ({{ nbDoutes }})</label>
         </h3>
+        <button class="secondaire" @click="copier('transcription')">Copier la transcription</button>
+        <button class="secondaire suite" @click="copier('tout')">Copier tout pour l'assistance</button>
         <div class="transcription">
           <p v-for="(s, i) in segmentsAffiches" :key="i" :class="{ doute: s.peu_sur }" :title="s.raison || ''">
             <span class="temps">{{ horodatage(s.debut) }}</span> {{ s.texte }}

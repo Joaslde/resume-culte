@@ -71,6 +71,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   color: var(--texte);
   margin-top: 12px;
 }
+.suite { margin-left: 10px; }
 .publier { padding: 10px 16px; background: var(--vert); color: white; margin-top: 12px; }
 
 .enregistrement.actif { border-color: var(--rouge); }
@@ -133,7 +134,7 @@ audio { width: 100%; margin-top: 16px; }
 .verset { padding: 10px 0; border-bottom: 1px solid var(--bord); }
 .verset p { margin: 4px 0 0; line-height: 1.5; }
 
-.transcription { max-height: 420px; overflow-y: auto; border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px; }
+.transcription { margin-top: 12px; max-height: 420px; overflow-y: auto; border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px; }
 .transcription p { margin: 6px 0; line-height: 1.5; }
 .transcription .doute { background: #fff4e0; }
 .temps { color: var(--discret); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 6px; }
