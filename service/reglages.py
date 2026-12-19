@@ -19,6 +19,8 @@ def _charger_env() -> None:
 
 _charger_env()
 
+# Modèles Hugging Face rangés dans le projet (pas dans le profil Windows de l'utilisateur).
+os.environ.setdefault("HF_HOME", str(RACINE / "modeles" / "hf"))
 # Les modèles sont téléchargés à l'installation : ensuite, aucun accès internet n'est tenté.
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", os.environ["HF_HUB_OFFLINE"])

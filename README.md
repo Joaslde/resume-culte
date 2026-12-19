@@ -8,15 +8,19 @@ Plan complet : `Résumé automatique du culte plan du projet.md`. Avancement : `
 
 ## Installation à l'église (première fois)
 
-1. Installer Python 3.11 (64 bits, case « Add to PATH »), Git, FFmpeg (dans le PATH) et Ollama.
-   Vérifier que le pilote NVIDIA est en version 570 ou plus.
+**Guide détaillé pas à pas, avec liens et commandes à copier : [GUIDE-INSTALLATION.md](GUIDE-INSTALLATION.md).**
+
+Résumé :
+
+1. Python 3.11, FFmpeg et Ollama sont installés par `installer.bat` avec winget s'ils manquent.
+   Il vérifie aussi le pilote NVIDIA (570 ou plus).
 2. Créer un compte Hugging Face, accepter les conditions de
    [pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1),
    créer un jeton en lecture.
 3. `git clone` du dépôt (une seule fois).
-4. Lancer `installer.bat`. Au premier passage, il crée `.env` et l'ouvre : y mettre `ENTREE_SON` et `HF_TOKEN`,
-   puis relancer `installer.bat`. Il installe les bibliothèques, télécharge les modèles (plusieurs Go),
-   crée la Bible locale et les icônes.
+4. Lancer `installer.bat`. Il demande l'entrée son (liste numérotée) et le jeton (vérifié en direct),
+   installe les bibliothèques, télécharge les modèles (plusieurs Go), crée la Bible locale et les icônes.
+   `configurer.bat` permet de changer ces deux réglages plus tard.
 5. Essai de 5 minutes avec l'icône « Résumé du culte », puis couper internet et recommencer.
 
 ## Utilisation

@@ -5,8 +5,8 @@
 - **Date** : 19/12/2026
 - **Fait** : documentation `docs/`, code complet de la première version (service, étapes, interface, scripts d'installation). Vérifié sur le PC de dev sans rien installer : syntaxe Python et JavaScript, et tests des parties sans modèle (analyse des versets, repérage du message, base SQLite, mesure des erreurs). Les parties qui utilisent les modèles, FFmpeg en direct et pywebview n'ont jamais tourné.
 - **Où on en est** : phase 1 (dépôt) en cours, code des phases 3 à 7 écrit mais non testé (tests possibles seulement à l'église).
-- **Prochaine étape** : créer le dépôt GitHub privé et pousser (après accord de Joas), puis phase 2 à l'église (prise de son).
-- **Attend Joas** : accord pour le push, vérifications de la section « Avant de commencer », compte Hugging Face et acceptation des conditions de pyannote, trois enregistrements de cultes.
+- **Prochaine étape** : Joas suit `GUIDE-INSTALLATION.md` (étape A chez lui, puis C à l'église avec une seule commande à coller).
+- **Attend Joas** : étapes A à E de `GUIDE-INSTALLATION.md` ; vérifications « Avant de commencer ».
 - **Vigilance** : aucun code n'a tourné. Le premier passage à l'église servira de test (voir « à tester »). Vérifier à l'installation que PyTorch 2.14 cu126 et les versions de pyannote, transformers et faster-whisper s'entendent.
 
 Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
@@ -19,7 +19,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 - [ ] Responsable qui relit les premiers résumés
 - [ ] Accord du pasteur (enregistrement et publication)
 - [ ] Trois enregistrements de cultes existants
-- [ ] Compte Hugging Face, jeton en lecture, conditions de `pyannote/speaker-diarization-community-1` acceptées
+- [ ] Conditions de `pyannote/speaker-diarization-community-1` acceptées et jeton en lecture (compte Hugging Face déjà existant)
 - [ ] Formalités APDP et information de l'assemblée
 
 ## Phase 0 : documentation
@@ -31,8 +31,16 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 - [x] Structure du dépôt (`service/`, `interface/`, `consignes/`, `outils/`)
 - [x] `.gitignore` (`.env`, `donnees/`, `modeles/`, `interface/vendor/`, `.venv/`)
 - [x] `config.exemple.env`, `requirements.txt`, `contraintes.txt`, `README.md`
-- [ ] Créer le dépôt GitHub privé et pousser (accord de Joas)
+- [x] Dépôt privé https://github.com/Joaslde/resume-culte créé et poussé (19/12/2026, 2 commits, `.gitattributes` pour les `.bat`)
 - [ ] `git clone` réussi sur l'ordinateur de l'église
+
+## Phase 1 bis : réduire le travail de Joas
+
+- [x] `GUIDE-INSTALLATION.md` : étapes pas à pas, liens, commande unique à coller, réglages Windows, mode d'emploi du dimanche, dépannage
+- [x] `installer.bat` installe Python 3.11, Git, FFmpeg et Ollama avec winget, vérifie le pilote NVIDIA, désactive la veille, ouvre l'application à la fin (non testé)
+- [x] `outils/configurer.py` et `configurer.bat` : choix de l'entrée son dans une liste, jeton vérifié en direct avec l'accès à pyannote (lecture des entrées testée sur le PC de dev)
+- [x] Cache Hugging Face dans `modeles/hf` (indépendant du compte Windows), `service/reglages.py`
+- [x] Changements poussés sur GitHub (19/12/2026)
 
 ## Phase 2 : prise de son (à l'église)
 

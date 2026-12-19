@@ -29,10 +29,11 @@ donnees/
     erreur.log
 modeles/
   whisper-large-v3-french/   CTranslate2
+  hf/                        cache Hugging Face (pyannote, mms-lid-512), HF_HOME
   bible_lsg1910.db
 ```
 
-Le reste des modèles (pyannote, mms-lid-512) est dans le cache Hugging Face. Après l'installation,
+Le modèle de résumé est géré par Ollama (dans le profil Windows). Après l'installation,
 `HF_HUB_OFFLINE=1` empêche tout accès internet.
 
 ## Enchaînement (`service/pipeline.py`)
