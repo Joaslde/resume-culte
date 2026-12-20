@@ -2,11 +2,12 @@
 
 ## État actuel
 
-- **Date** : 19/12/2026
+- **Date** : 20/12/2026
 - **Fait** : application installée sur l'ordinateur de l'église dans `C:\resume-culte`, modèles téléchargés, fenêtre ouverte. PyTorch 2.14.1+cu126 détecte la carte graphique.
+- **Dernier ajout** : le traitement ne démarre que sur un clic « Traiter maintenant », car le PC sert à la régie.
 - **Où on en est** : à l'église, un essai de 50 s est allé jusqu'au résumé (transcription jugée parfaite par Joas).
 - **Prochaine étape** : mettre à jour l'église, juger le nouveau résumé sur un autre message que celui de l'exemple.
-- **Attend Joas** : ce résultat ; le diagnostic de l'enregistrement où le fon a été transcrit ; essai internet coupé ; lettre du disque qui a de la place (C: n'a plus que 20,3 Go).
+- **Attend Joas** : ce résultat ; capture du Gestionnaire des tâches pendant un traitement ; logiciels utilisés par la régie ; le diagnostic de l'enregistrement où le fon a été transcrit ; essai internet coupé ; lettre du disque qui a de la place (C: n'a plus que 20,3 Go).
 - **Vigilance** : durée mesurée sur 3 min 20 d'audio : 1 min 38 (voix 10 s, langues 18 s, transcription 32 s, résumé 37 s). Estimation pour 2 h : 35 à 50 min.
 
 Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
@@ -75,6 +76,8 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
 ## Découvert en route
 
+- [~] Bouton « Traiter maintenant », statut « À traiter » après enregistrement, import ou coupure (`service/enregistrer.py`, `service/pipeline.py`, `service/api.py`, `interface/`) : testé ici avec de fausses données, à tester à l'église
+- [ ] Mesurer la charge de la carte graphique pendant un traitement, avec le logiciel de projection ouvert
 - [~] Barre d'avancement, description et temps restant (`service/progression.py`, `service/pipeline.py`, fiche et liste) : testé ici avec de fausses étapes, à tester à l'église
 - [~] Nouvel ordre de « Copier le résumé » et bouton « Copier le rapport de dépannage » renommé : à tester à l'église
 - [ ] Culte du 20/12/2026 enregistré bien après la fin de la prédication : vérifier que le résumé ne garde que la prédication

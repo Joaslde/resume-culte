@@ -9,7 +9,7 @@ Ce fichier résume les exigences vérifiables et tient le journal des décisions
 - E1. Un bouton « Enregistrer le culte » devient « Terminer le culte » pendant l'enregistrement.
 - E2. « Terminer » demande une confirmation.
 - E3. FFmpeg écrit un morceau WAV toutes les 30 secondes dans le dossier du culte.
-- E4. Après une coupure, si le culte a commencé il y a moins de 4 h, l'enregistrement reprend dans le même culte. Sinon le culte est clos et traité.
+- E4. Après une coupure, si le culte a commencé il y a moins de 4 h, l'enregistrement reprend dans le même culte. Sinon le culte est clos et passe « À traiter ».
 - E5. Arrêt automatique après 30 min sans son, ou après 3 h 30 d'enregistrement.
 - E6. Affichage de la durée, du niveau du son, alerte rouge si aucun son n'arrive.
 - E7. La mise en veille est bloquée pendant l'enregistrement.
@@ -20,6 +20,7 @@ Ce fichier résume les exigences vérifiables et tient le journal des décisions
 - I2. Si la date a déjà un culte, choisir : remplacer ou ajouter un second culte.
 
 ### Traitement
+- T0. Le traitement ne démarre que sur un clic « Traiter maintenant » (après un enregistrement, un import ou une coupure).
 - T1. Séparation des voix (pyannote community-1).
 - T2. Langue par passage (mms-lid-512, scores `fra` et `fon` seulement), avec la voix comme repli pour les passages courts.
 - T3. Les passages qui se chevauchent sont marqués peu sûrs et non cités.
@@ -70,3 +71,5 @@ Ce fichier résume les exigences vérifiables et tient le journal des décisions
 | 19/12/2026 | Style de résumé validé par Joas sur le message « La vraie crainte de Dieu se voit dans le secret ». Il sert d'exemple au modèle (`consignes/exemple_resume.json`). |
 | 20/12/2026 | Pendant le traitement : barre de 0 à 100 %, description courte de l'étape et temps restant mis à jour. |
 | 20/12/2026 | Ordre de « Copier le résumé » : orateur, thème, versets de base, résumé, points à retenir. |
+| 20/12/2026 | On enregistre seulement la prédication (30 min au plus en général), pas tout le culte. |
+| 20/12/2026 | Le PC est celui de la régie (versets et projection) : aucun traitement ne démarre seul, il faut cliquer sur « Traiter maintenant ». Traitement pendant le culte et transcription par lots écartés pour l'instant. |

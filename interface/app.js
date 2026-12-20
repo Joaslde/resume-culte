@@ -2,6 +2,7 @@ import { createApp, ref, reactive, computed, onMounted, onUnmounted } from "./ve
 
 const LIBELLES = {
   en_cours: "En cours",
+  a_traiter: "À traiter",
   transcription: "Transcription",
   resume: "Résumé",
   pret: "Prêt",
@@ -209,10 +210,11 @@ createApp({
         if (orateur.value.trim()) await demarrer();
         else demander("Le nom de l'orateur n'est pas rempli. Enregistrer quand même ? Il pourra être ajouté plus tard.", demarrer);
       } else {
-        demander("Terminer l'enregistrement du culte ? La transcription et le résumé démarreront ensuite.", async () => {
-          await api("/api/enregistrement/terminer", { method: "POST" });
-          afficher("Enregistrement terminé. Le traitement démarre.");
+        demander("Terminer l'enregistrement du culte ? L'audio sera gardé, le traitement se lance plus tard.", async () => {
+          const r = await api("/api/enregistrement/terminer", { method: "POST" });
+          afficher("Enregistrement terminé. À traiter après le culte.");
           await rafraichir();
+          if (r.culte_id) await ouvrir(r.culte_id);
         });
       }
     }
@@ -233,7 +235,7 @@ createApp({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refaire_resume: refaire }),
       });
-      afficher(refaire ? "Le résumé va être refait." : "Le traitement reprend.");
+      afficher(refaire ? "Le résumé va être refait." : "Le traitement démarre.");
       await rafraichir();
       await ouvrir(fiche.value.id, false);
     }
@@ -300,7 +302,7 @@ createApp({
       try {
         const r = await api("/api/cultes/import", { method: "POST", body: donnees });
         Object.assign(importer, { ouvert: false, fichier: null, orateur: "", conflit: false });
-        afficher("Fichier importé. Le traitement démarre.");
+        afficher("Fichier importé. Cliquer sur « Traiter maintenant » pour lancer le traitement.");
         await rafraichir();
         await ouvrir(r.culte_id);
       } catch (e) {
@@ -423,7 +425,12 @@ createApp({
         <div class="piste" role="progressbar" aria-label="Avancement du traitement" :aria-valuenow="progression.pourcent" aria-valuemin="0" aria-valuemax="100"><div :style="{ width: progression.pourcent + '%' }"></div></div>
         <p class="discret">{{ tempsRestant(progression.reste_s) }}. La fenêtre peut être fermée, mais le PC doit rester allumé.</p>
       </div>
-      <p v-else-if="fiche.statut === 'en_cours'" class="discret">Enregistrement en cours. Le traitement démarrera après « Terminer le culte ».</p>
+      <p v-else-if="fiche.statut === 'en_cours'" class="discret">Enregistrement en cours. Le traitement se lancera plus tard, avec le bouton « Traiter maintenant ».</p>
+      <div v-else-if="fiche.statut === 'a_traiter'" class="a-traiter">
+        <p><strong>Audio gardé. À traiter après le culte.</strong></p>
+        <p class="discret">Le traitement charge beaucoup la carte graphique : la projection et les vidéos peuvent saccader. Attendre que personne n'en ait besoin.</p>
+        <button class="principal petit" @click="relancer(false)">Traiter maintenant</button>
+      </div>
 
       <div v-if="fiche.transcription.length">
         <h3>Transcription

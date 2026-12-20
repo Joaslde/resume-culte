@@ -34,9 +34,9 @@ async def cycle(_app: FastAPI):
     global file_traitement, enregistreur
     stockage.initialiser()
     file_traitement = FileTraitement()
-    enregistreur = enregistrer.Enregistreur(au_terme=file_traitement.ajouter)
+    enregistreur = enregistrer.Enregistreur()
     enregistreur.reprendre_au_demarrage()
-    file_traitement.reprendre_inacheves()
+    file_traitement.mettre_en_attente_inacheves()
     journal.info("Service démarré sur le port %s", reglages.PORT)
     yield
     ecoute.arreter()
@@ -204,10 +204,9 @@ def importer(fichier: UploadFile = File(...), date_culte: str = Form(...), mode:
                 raise HTTPException(400, "Le culte de cette date est en cours d'enregistrement.")
             stockage.supprimer(c["id"])
     extension = (fichier.filename or "").rsplit(".", 1)[-1].lower()[:5] or "bin"
-    culte_id = stockage.creer(date_culte, "import", "transcription", orateur)
+    culte_id = stockage.creer(date_culte, "import", "a_traiter", orateur)
     with open(stockage.dossier(culte_id) / f"source.{extension}", "wb") as sortie:
         shutil.copyfileobj(fichier.file, sortie, length=1024 * 1024)
-    file_traitement.ajouter(culte_id)
     return {"culte_id": culte_id}
 
 

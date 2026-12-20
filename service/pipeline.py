@@ -150,9 +150,10 @@ class FileTraitement:
             return {"pourcent": 0, "texte": "En attente du culte précédent", "reste_s": None}
         return None
 
-    def reprendre_inacheves(self) -> None:
+    def mettre_en_attente_inacheves(self) -> None:
+        """Traitement coupé (PC éteint, mise à jour) : il attend un clic, pour ne pas gêner la régie."""
         for culte in stockage.par_statut("transcription", "resume"):
-            self.ajouter(culte["id"])
+            stockage.modifier(culte["id"], statut="a_traiter", etape=None)
 
     def _boucle(self) -> None:
         while True:

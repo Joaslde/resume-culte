@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import reglages
 
-STATUTS = ("en_cours", "transcription", "resume", "pret", "publie", "erreur")
+STATUTS = ("en_cours", "a_traiter", "transcription", "resume", "pret", "publie", "erreur")
 _verrou = threading.Lock()
 
 

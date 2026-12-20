@@ -91,7 +91,7 @@ Le script installe les bibliothèques puis télécharge les modèles. Comptez en
 
 1. Demander à quelqu'un de parler normalement dans la salle (ou au micro de la salle).
 2. Cliquer sur **« Enregistrer le culte »**. Les barres vertes doivent bouger avec la voix. Un message rouge « Aucun son » veut dire mauvaise entrée : choisir un autre micro dans la liste.
-3. Parler 5 minutes, puis cliquer sur **« Terminer le culte »** et confirmer.
+3. Parler 5 minutes, puis cliquer sur **« Terminer le culte »** et confirmer. Cliquer ensuite sur **« Traiter maintenant »**.
 4. Le culte passe par « Transcription », puis « Résumé ». Sur 5 minutes de paroles sans vraie prédication, le résumé peut être vide ou en erreur « Aucun bloc reconnu comme la prédication » : c'est normal. L'important est que la transcription apparaisse.
 5. **Couper internet** (câble ou Wi-Fi) et recommencer les points 2 à 4. Tout doit marcher pareil.
 
@@ -131,7 +131,7 @@ La mise en veille est déjà désactivée par `installer.bat`.
 
 1. Copier trois enregistrements de cultes déjà faits (mp3, wav, mp4...) sur l'ordinateur de l'église, avec une clé USB par exemple.
 2. Dans l'application : **« Importer un enregistrement »**, choisir le fichier et la date du culte, **« Importer »**.
-3. Le traitement d'un culte de 2 h prend du temps (de l'ordre d'une heure). Les trois peuvent être importés d'un coup : ils passent l'un après l'autre.
+3. Le traitement d'un culte de 2 h prend du temps (de l'ordre d'une heure). Après chaque import, cliquer sur **« Traiter maintenant »** dans la fiche : les cultes passent l'un après l'autre.
 4. Pour chaque culte prêt, regarder :
    - la **transcription** : est-ce qu'on y trouve des phrases en fon déformées en faux français ?
    - le **thème** et le **résumé** : est-ce fidèle au message ?
@@ -177,13 +177,13 @@ Ensuite, dans la fiche d'un culte, **« Refaire le résumé »**.
 
 1. Allumer l'ordinateur (en général, il est déjà allumé).
 2. Double-cliquer sur l'icône **« Resume du culte »**.
-3. Au début du culte : cliquer sur **« Enregistrer le culte »**. Vérifier que **les barres vertes bougent**.
+3. Au début de la prédication : cliquer sur **« Enregistrer le culte »**. Vérifier que **les barres vertes bougent**.
    - Message rouge « Aucun son » : vérifier que le micro est branché et non coupé dans Windows.
-4. À la fin du culte : cliquer sur **« Terminer le culte »**, puis **« Confirmer »**.
+4. À la fin de la prédication : cliquer sur **« Terminer le culte »**, puis **« Confirmer »**.
    - Si vous oubliez, l'ordinateur s'arrête seul après 30 minutes de silence.
 5. On peut fermer la fenêtre pendant le culte : l'enregistrement continue.
-6. Ne pas éteindre l'ordinateur juste après : la transcription et le résumé se font dans l'heure qui suit.
-7. En cas de coupure de courant : rien à faire, l'enregistrement reprend seul.
+6. Après le culte, quand la projection est finie : ouvrir la fiche marquée « À traiter » et cliquer sur **« Traiter maintenant »**. Laisser l'ordinateur allumé jusqu'à la fin (le temps restant s'affiche).
+7. En cas de coupure de courant : rien à faire, l'enregistrement reprend seul. Si c'est le traitement qui a été coupé, cliquer à nouveau sur « Traiter maintenant ».
 
 ---
 

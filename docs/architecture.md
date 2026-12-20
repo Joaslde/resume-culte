@@ -42,6 +42,9 @@ Le modèle de résumé est géré par Ollama (dans le profil Windows). Après l'
 Un seul culte à la fois. Une étape est sautée si son fichier existe : après une panne, reprise à la dernière étape terminée.
 Chaque étape charge son modèle, travaille, puis le libère (`liberer()`).
 
+Le traitement ne démarre que sur un clic (`POST /api/cultes/{id}/relancer`). Fin d'enregistrement, import ou
+traitement coupé par un arrêt du service : statut `a_traiter`. La reprise repart de la dernière étape terminée.
+
 ## Enregistrement (`service/enregistrer.py`)
 
 FFmpeg lit l'entrée DirectShow et écrit deux sorties : morceaux WAV de 30 s, et un flux brut 8 kHz lu

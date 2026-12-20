@@ -49,10 +49,9 @@ def _ecrire_etat(dossier: Path, etat: dict) -> None:
 
 
 class Enregistreur:
-    """Un seul enregistrement à la fois. `au_terme(culte_id)` lance le traitement."""
+    """Un seul enregistrement à la fois. À la fin, le culte attend « Traiter maintenant »."""
 
-    def __init__(self, au_terme):
-        self.au_terme = au_terme
+    def __init__(self):
         self.processus: subprocess.Popen | None = None
         self.culte_id: int | None = None
         self.debut: datetime | None = None
@@ -120,9 +119,8 @@ class Enregistreur:
                 stockage.ajouter_alerte(culte_id, f"Arrêt automatique : {reglages.ARRET_SILENCE_MIN} min sans son.")
             elif raison == "duree_max":
                 stockage.ajouter_alerte(culte_id, f"Arrêt automatique : durée maximale de {reglages.DUREE_MAX_MIN} min atteinte.")
-            stockage.modifier(culte_id, statut="transcription", etape="assembler")
+            stockage.modifier(culte_id, statut="a_traiter", etape=None)
             self.culte_id, self.debut, self.alerte = None, None, None
-        self.au_terme(culte_id)
         return culte_id
 
     def reprendre_au_demarrage(self) -> None:
@@ -136,11 +134,10 @@ class Enregistreur:
             if recent and a_reprendre is None:
                 a_reprendre = (culte["id"], debut, dossier, etat)
             else:
-                stockage.ajouter_alerte(culte["id"], "Enregistrement interrompu et non repris : traité tel quel.")
+                stockage.ajouter_alerte(culte["id"], "Enregistrement interrompu et non repris : gardé tel quel.")
                 etat.update(statut="termine", raison_fin="coupure")
                 _ecrire_etat(dossier, etat)
-                stockage.modifier(culte["id"], statut="transcription", etape="assembler")
-                self.au_terme(culte["id"])
+                stockage.modifier(culte["id"], statut="a_traiter", etape=None)
         if a_reprendre:
             culte_id, debut, dossier, etat = a_reprendre
             morceaux = sorted((dossier / "morceaux").glob("*.wav"))

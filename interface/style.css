@@ -105,7 +105,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .statut.pret { color: var(--vert); }
 .statut.publie { color: var(--accent); }
 .statut.erreur { color: var(--rouge); }
-.statut.en_cours, .statut.transcription, .statut.resume { color: var(--orange); }
+.statut.en_cours, .statut.a_traiter, .statut.transcription, .statut.resume { color: var(--orange); }
 
 .fiche { overflow-y: auto; min-height: 0; }
 .fiche.vide { display: flex; align-items: center; justify-content: center; }
@@ -133,7 +133,7 @@ audio { width: 100%; margin-top: 16px; }
 .alertes { background: #fff8f0; border: 1px solid #f2d8b8; border-radius: 8px; padding: 10px 10px 10px 30px; color: #7a4a00; font-size: 14px; }
 .discret { color: var(--discret); }
 
-.avancement { margin-top: 20px; }
+.avancement, .a-traiter { margin-top: 20px; }
 .avancement-tete { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 .piste { height: 14px; margin: 10px 0; background: #eceae5; border-radius: 7px; overflow: hidden; }
 .piste div { height: 100%; background: var(--accent); transition: width 0.8s linear; }
