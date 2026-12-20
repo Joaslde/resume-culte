@@ -2,8 +2,8 @@
 
 ## Quoi
 
-Une application installée sur l'ordinateur de l'église. Une personne clique sur « Enregistrer le culte »,
-puis sur « Terminer le culte ». Après un clic sur « Traiter maintenant », l'application transcrit la partie en français (le fon est écarté),
+Une application installée sur l'ordinateur de l'église. Une personne clique sur « Enregistrer la prédication »,
+puis sur « Terminer la prédication ». Après un clic sur « Traiter maintenant », l'application transcrit la partie en français (le fon est écarté),
 repère la prédication, en fait un résumé (thème, idées fortes, versets) et le range dans une liste.
 Un bouton « Publier sur le site » enverra plus tard le résumé sur WordPress.
 

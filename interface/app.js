@@ -210,7 +210,7 @@ createApp({
         if (orateur.value.trim()) await demarrer();
         else demander("Le nom de l'orateur n'est pas rempli. Enregistrer quand même ? Il pourra être ajouté plus tard.", demarrer);
       } else {
-        demander("Terminer l'enregistrement du culte ? L'audio sera gardé, le traitement se lance plus tard.", async () => {
+        demander("Terminer l'enregistrement de la prédication ? L'audio sera gardé, le traitement se lance plus tard.", async () => {
           const r = await api("/api/enregistrement/terminer", { method: "POST" });
           afficher("Enregistrement terminé. À traiter après le culte.");
           await rafraichir();
@@ -345,7 +345,7 @@ createApp({
         <input id="orateur" v-model="orateur" list="orateurs" placeholder="Nom du prédicateur" autocomplete="off" @change="changerOrateur">
         <datalist id="orateurs"><option v-for="o in orateurs" :key="o" :value="o"></option></datalist>
         <button class="principal" :class="{ arreter: enreg.en_cours }" @click="boutonPrincipal">
-          {{ enreg.en_cours ? "Terminer le culte" : "Enregistrer le culte" }}
+          {{ enreg.en_cours ? "Terminer la prédication" : "Enregistrer la prédication" }}
         </button>
         <template v-if="enreg.en_cours">
           <div class="chrono"><span class="point"></span> {{ duree(enreg.duree_s) }}</div>

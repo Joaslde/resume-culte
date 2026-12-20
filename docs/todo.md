@@ -76,6 +76,7 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
 ## Découvert en route
 
+- [~] Boutons renommés « Enregistrer la prédication » et « Terminer la prédication » (`interface/app.js`, guide, README) : à tester à l'église
 - [~] Bouton « Traiter maintenant », statut « À traiter » après enregistrement, import ou coupure (`service/enregistrer.py`, `service/pipeline.py`, `service/api.py`, `interface/`) : testé ici avec de fausses données, à tester à l'église
 - [ ] Mesurer la charge de la carte graphique pendant un traitement, avec le logiciel de projection ouvert
 - [~] Barre d'avancement, description et temps restant (`service/progression.py`, `service/pipeline.py`, fiche et liste) : testé ici avec de fausses étapes, à tester à l'église

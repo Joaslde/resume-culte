@@ -90,8 +90,8 @@ Le script installe les bibliothèques puis télécharge les modèles. Comptez en
 **C6. Premier essai (10 min)**
 
 1. Demander à quelqu'un de parler normalement dans la salle (ou au micro de la salle).
-2. Cliquer sur **« Enregistrer le culte »**. Les barres vertes doivent bouger avec la voix. Un message rouge « Aucun son » veut dire mauvaise entrée : choisir un autre micro dans la liste.
-3. Parler 5 minutes, puis cliquer sur **« Terminer le culte »** et confirmer. Cliquer ensuite sur **« Traiter maintenant »**.
+2. Cliquer sur **« Enregistrer la prédication »**. Les barres vertes doivent bouger avec la voix. Un message rouge « Aucun son » veut dire mauvaise entrée : choisir un autre micro dans la liste.
+3. Parler 5 minutes, puis cliquer sur **« Terminer la prédication »** et confirmer. Cliquer ensuite sur **« Traiter maintenant »**.
 4. Le culte passe par « Transcription », puis « Résumé ». Sur 5 minutes de paroles sans vraie prédication, le résumé peut être vide ou en erreur « Aucun bloc reconnu comme la prédication » : c'est normal. L'important est que la transcription apparaisse.
 5. **Couper internet** (câble ou Wi-Fi) et recommencer les points 2 à 4. Tout doit marcher pareil.
 
@@ -157,7 +157,7 @@ Quand je modifie le code et qu'on l'a poussé sur GitHub :
 1. À l'église, fermer l'application, puis clic droit sur **`C:\resume-culte\mettre_a_jour.bat`** et **« Exécuter en tant qu'administrateur »**.
 2. C'est tout : pas besoin d'ouvrir un terminal. Attendre « Mise a jour terminee », puis rouvrir l'application. Ne pas le lancer pendant un traitement. Il refuse de se lancer pendant un enregistrement et le dimanche avant 14 h. Les cultes déjà enregistrés ne sont jamais touchés.
 
-Pour changer de micro : le choisir dans l'application, sous le bouton « Enregistrer le culte ». Les barres bougent quand il reçoit du son.
+Pour changer de micro : le choisir dans l'application, sous le bouton « Enregistrer la prédication ». Les barres bougent quand il reçoit du son.
 
 Pour libérer de la place : dans la fiche d'un culte, **« Supprimer l'audio »**. La transcription et le résumé sont gardés.
 
@@ -177,9 +177,9 @@ Ensuite, dans la fiche d'un culte, **« Refaire le résumé »**.
 
 1. Allumer l'ordinateur (en général, il est déjà allumé).
 2. Double-cliquer sur l'icône **« Resume du culte »**.
-3. Au début de la prédication : cliquer sur **« Enregistrer le culte »**. Vérifier que **les barres vertes bougent**.
+3. Au début de la prédication : cliquer sur **« Enregistrer la prédication »**. Vérifier que **les barres vertes bougent**.
    - Message rouge « Aucun son » : vérifier que le micro est branché et non coupé dans Windows.
-4. À la fin de la prédication : cliquer sur **« Terminer le culte »**, puis **« Confirmer »**.
+4. À la fin de la prédication : cliquer sur **« Terminer la prédication »**, puis **« Confirmer »**.
    - Si vous oubliez, l'ordinateur s'arrête seul après 30 minutes de silence.
 5. On peut fermer la fenêtre pendant le culte : l'enregistrement continue.
 6. Après le culte, quand la projection est finie : ouvrir la fiche marquée « À traiter » et cliquer sur **« Traiter maintenant »**. Laisser l'ordinateur allumé jusqu'à la fin (le temps restant s'affiche).

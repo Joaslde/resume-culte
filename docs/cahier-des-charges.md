@@ -6,7 +6,7 @@ Ce fichier résume les exigences vérifiables et tient le journal des décisions
 ## Exigences
 
 ### Enregistrement
-- E1. Un bouton « Enregistrer le culte » devient « Terminer le culte » pendant l'enregistrement.
+- E1. Un bouton « Enregistrer la prédication » devient « Terminer la prédication » pendant l'enregistrement.
 - E2. « Terminer » demande une confirmation.
 - E3. FFmpeg écrit un morceau WAV toutes les 30 secondes dans le dossier du culte.
 - E4. Après une coupure, si le culte a commencé il y a moins de 4 h, l'enregistrement reprend dans le même culte. Sinon le culte est clos et passe « À traiter ».

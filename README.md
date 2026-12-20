@@ -25,7 +25,7 @@ Résumé :
 
 ## Utilisation
 
-- Icône « Résumé du culte » : « Enregistrer le culte », puis « Terminer le culte ».
+- Icône « Résumé du culte » : « Enregistrer la prédication », puis « Terminer la prédication ».
 - Rien ne se traite tout seul : après le culte, ouvrir la fiche « À traiter » et cliquer sur « Traiter maintenant ».
 - Sans clic sur « Terminer » : arrêt seul après 30 min de silence ou 3 h 30.
 - « Importer un enregistrement » : un fichier audio ou vidéo et la date du culte.
