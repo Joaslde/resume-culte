@@ -68,3 +68,5 @@ Ce fichier résume les exigences vérifiables et tient le journal des décisions
 | 19/12/2026 | Case « Orateur » à remplir avant l'enregistrement. Si elle est vide, l'application demande confirmation mais ne bloque pas, pour ne jamais rater un début de culte. Modifiable pendant et après. |
 | 19/12/2026 | Résumé structuré imposé par le code : introduction, idées expliquées, histoires racontées avec leur leçon, mise en pratique. Longueur selon la durée du message (200 à 900 mots). |
 | 19/12/2026 | Style de résumé validé par Joas sur le message « La vraie crainte de Dieu se voit dans le secret ». Il sert d'exemple au modèle (`consignes/exemple_resume.json`). |
+| 20/12/2026 | Pendant le traitement : barre de 0 à 100 %, description courte de l'étape et temps restant mis à jour. |
+| 20/12/2026 | Ordre de « Copier le résumé » : orateur, thème, versets de base, résumé, points à retenir. |

@@ -133,6 +133,7 @@ def niveau():
 def lister():
     return [
         {k: c[k] for k in ("id", "date_culte", "statut", "etape", "theme", "source", "erreur", "orateur")}
+        | {"progression": file_traitement.progression(c["id"])}
         for c in stockage.lister()
     ]
 

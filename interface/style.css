@@ -133,12 +133,17 @@ audio { width: 100%; margin-top: 16px; }
 .alertes { background: #fff8f0; border: 1px solid #f2d8b8; border-radius: 8px; padding: 10px 10px 10px 30px; color: #7a4a00; font-size: 14px; }
 .discret { color: var(--discret); }
 
+.avancement { margin-top: 20px; }
+.avancement-tete { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.piste { height: 14px; margin: 10px 0; background: #eceae5; border-radius: 7px; overflow: hidden; }
+.piste div { height: 100%; background: var(--accent); transition: width 0.8s linear; }
+
 .verset { padding: 10px 0; border-bottom: 1px solid var(--bord); }
 .verset p { margin: 4px 0 0; line-height: 1.5; }
 
-.transcription { margin-top: 12px; max-height: 420px; overflow-y: auto; border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px; }
-.transcription p { margin: 6px 0; line-height: 1.5; }
-.transcription .doute { background: #fff4e0; }
+div.transcription { margin-top: 12px; max-height: 420px; overflow-y: auto; border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px; }
+div.transcription p { margin: 6px 0; line-height: 1.5; }
+div.transcription .doute { background: #fff4e0; }
 .temps { color: var(--discret); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 6px; }
 
 .voile { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; }

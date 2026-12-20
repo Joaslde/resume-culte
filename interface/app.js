@@ -36,6 +36,14 @@ function duree(secondes) {
   return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+function tempsRestant(s) {
+  if (s === null) return "Calcul du temps restant";
+  if (s < 60) return "Moins d'une minute";
+  const min = Math.round(s / 60);
+  if (min < 60) return `Encore ${min} min environ`;
+  return `Encore ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} environ`;
+}
+
 function dateLongue(iso) {
   return new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
@@ -119,6 +127,7 @@ createApp({
       return filtreDoutes.value && nbDoutes.value ? segs.filter((s) => s.peu_sur) : segs;
     });
 
+    const progression = computed(() => cultes.value.find((c) => c.id === fiche.value?.id)?.progression);
     const nbDoutes = computed(() => (fiche.value?.transcription || []).filter((s) => s.peu_sur).length);
 
     function afficher(texte) {
@@ -238,11 +247,13 @@ createApp({
         } else if (quoi === "resume") {
           const points = brouillon.points.split("\n").map((p) => p.trim()).filter(Boolean);
           texte = [
-            brouillon.theme,
-            brouillon.orateur ? "Orateur : " + brouillon.orateur : "",
-            brouillon.resume,
+            [
+              brouillon.orateur.trim() ? "Orateur : " + brouillon.orateur.trim() : "",
+              brouillon.theme ? "Thème : " + brouillon.theme : "",
+            ].filter(Boolean).join("\n"),
+            f.versets.length ? "Versets de base\n" + f.versets.map((v) => "- " + [v.reference, v.texte].filter(Boolean).join(" : ")).join("\n") : "",
+            brouillon.resume ? "Résumé\n" + brouillon.resume : "",
             points.length ? "Points à retenir\n" + points.map((p) => "- " + p).join("\n") : "",
-            f.versets.length ? "Versets\n" + f.versets.map((v) => [v.reference, v.texte].filter(Boolean).join(" : ")).join("\n") : "",
           ].filter(Boolean).join("\n\n");
         } else {
           texte = (await api(`/api/cultes/${f.id}/diagnostic`)).texte;
@@ -311,7 +322,7 @@ createApp({
 
     return {
       enreg, systeme, cultes, fiche, brouillon, message, confirmation, importer, filtreDoutes,
-      micros, niveaux, sonRecu, nbDoutes, choisirMicro, segmentsAffiches, LIBELLES, ETAPES,
+      micros, niveaux, sonRecu, progression, tempsRestant, nbDoutes, choisirMicro, segmentsAffiches, LIBELLES, ETAPES,
       orateur, orateurs, changerOrateur, boutonPrincipal, ouvrir, confirmer, enregistrerFiche, relancer, copier, supprimerAudio, publierFiche, envoyerImport,
       duree, dateLongue, horodatage,
     };
@@ -360,7 +371,7 @@ createApp({
           <span class="date">{{ dateLongue(c.date_culte) }}</span>
           <span class="theme">{{ c.theme || "Sans thème pour l'instant" }}</span>
           <span class="theme" v-if="c.orateur">{{ c.orateur }}</span>
-          <span class="statut" :class="c.statut">{{ LIBELLES[c.statut] }}<template v-if="c.etape && c.statut !== 'pret'"> : {{ ETAPES[c.etape] || c.etape }}</template></span>
+          <span class="statut" :class="c.statut">{{ LIBELLES[c.statut] }}<template v-if="c.etape && c.statut !== 'pret' && !c.progression"> : {{ ETAPES[c.etape] || c.etape }}</template><template v-if="c.progression"> : {{ c.progression.pourcent }} %</template></span>
         </button>
       </section>
     </aside>
@@ -407,14 +418,19 @@ createApp({
           <p v-if="v.texte">{{ v.texte }}</p>
         </div>
       </template>
-      <p v-else-if="fiche.statut !== 'erreur'" class="discret">Traitement en cours, le résumé apparaîtra ici.</p>
+      <div v-else-if="progression" class="avancement">
+        <div class="avancement-tete"><strong>{{ progression.texte }}</strong><span>{{ progression.pourcent }} %</span></div>
+        <div class="piste" role="progressbar" aria-label="Avancement du traitement" :aria-valuenow="progression.pourcent" aria-valuemin="0" aria-valuemax="100"><div :style="{ width: progression.pourcent + '%' }"></div></div>
+        <p class="discret">{{ tempsRestant(progression.reste_s) }}. La fenêtre peut être fermée, mais le PC doit rester allumé.</p>
+      </div>
+      <p v-else-if="fiche.statut === 'en_cours'" class="discret">Enregistrement en cours. Le traitement démarrera après « Terminer le culte ».</p>
 
       <div v-if="fiche.transcription.length">
         <h3>Transcription
           <label class="case" v-if="nbDoutes"><input type="checkbox" v-model="filtreDoutes"> N'afficher que les passages à vérifier ({{ nbDoutes }})</label>
         </h3>
         <button class="secondaire" @click="copier('transcription')">Copier la transcription</button>
-        <button class="secondaire suite" @click="copier('tout')">Copier tout pour l'assistance</button>
+        <button class="secondaire suite" @click="copier('tout')">Copier le rapport de dépannage</button>
         <div class="transcription">
           <p v-for="(s, i) in segmentsAffiches" :key="i" :class="{ doute: s.peu_sur }" :title="s.raison || ''">
             <span class="temps">{{ horodatage(s.debut) }}</span> {{ s.texte }}

@@ -155,7 +155,7 @@ Pour gagner du temps : prends 10 minutes du message, passe-les dans **ton propre
 Quand je modifie le code et qu'on l'a poussé sur GitHub :
 
 1. À l'église, fermer l'application, puis clic droit sur **`C:\resume-culte\mettre_a_jour.bat`** et **« Exécuter en tant qu'administrateur »**.
-2. C'est tout. Il refuse de se lancer pendant un enregistrement et le dimanche avant 14 h. Les cultes déjà enregistrés ne sont jamais touchés.
+2. C'est tout : pas besoin d'ouvrir un terminal. Attendre « Mise a jour terminee », puis rouvrir l'application. Ne pas le lancer pendant un traitement. Il refuse de se lancer pendant un enregistrement et le dimanche avant 14 h. Les cultes déjà enregistrés ne sont jamais touchés.
 
 Pour changer de micro : le choisir dans l'application, sous le bouton « Enregistrer le culte ». Les barres bougent quand il reçoit du son.
 

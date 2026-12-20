@@ -75,6 +75,9 @@ Légende : `[ ]` à faire, `[~]` en cours, `[x]` fait, `[-]` abandonné.
 
 ## Découvert en route
 
+- [~] Barre d'avancement, description et temps restant (`service/progression.py`, `service/pipeline.py`, fiche et liste) : testé ici avec de fausses étapes, à tester à l'église
+- [~] Nouvel ordre de « Copier le résumé » et bouton « Copier le rapport de dépannage » renommé : à tester à l'église
+- [ ] Culte du 20/12/2026 enregistré bien après la fin de la prédication : vérifier que le résumé ne garde que la prédication
 - [~] Noms de livres sans s ou x final reconnus, « Hébreu 4, 13 » (`service/livres.py`) : testé ici, à tester à l'église
 - [x] Résumé modèle validé par Joas et ajouté comme exemple (`consignes/exemple_resume.json`, `service/resumer.py`)
 - [ ] Vérifier à l'église, sur un autre message, que Qwen suit le style sans recopier l'histoire de Joseph

@@ -201,7 +201,7 @@ def assembler_texte(r: dict) -> str:
     return "\n\n".join(p for p in parties if p)
 
 
-def resumer(transcription_json: Path, dossier: Path) -> dict:
+def resumer(transcription_json: Path, dossier: Path, avancer=lambda f, texte=None: None) -> dict:
     segments = lire_json(transcription_json)["segments"]
     if not segments:
         raise ErreurResume("La transcription est vide : aucun passage en français.")
@@ -215,6 +215,9 @@ def resumer(transcription_json: Path, dossier: Path) -> dict:
         raise ErreurResume("Tous les passages transcrits sont peu sûrs : aucun texte fiable à résumer.")
     assurer_ollama()
 
+    # Poids : un repérage 1, une prise de notes 3, la rédaction 4
+    total = len(blocs) + 3 * max(1, round(0.6 * len(blocs))) + 4
+
     # 1. Repérer
     f_reperage = dossier / "reperage.json"
     if f_reperage.exists():
@@ -222,7 +225,8 @@ def resumer(transcription_json: Path, dossier: Path) -> dict:
     else:
         consigne = _consigne("reperage.md")
         reperage = []
-        for b in blocs:
+        for n_bloc, b in enumerate(blocs):
+            avancer(n_bloc / total, "Recherche de la prédication")
             r = _discuter(consigne, b["texte"], SCHEMA_REPERAGE)
             reperage.append({"numero": b["numero"], "debut_s": b["debut_s"], "categorie": r.get("categorie", "autre")})
         ecrire_json(f_reperage, reperage)
@@ -234,6 +238,8 @@ def resumer(transcription_json: Path, dossier: Path) -> dict:
         alertes.append("Prédication non reconnue : le résumé porte sur tout l'enregistrement. À relire avec attention.")
     blocs_message = [blocs[i] for i in indices]
 
+    total = len(blocs) + 3 * len(blocs_message) + 4
+
     # 2. Prendre des notes
     f_notes = dossier / "notes.json"
     if f_notes.exists():
@@ -241,13 +247,15 @@ def resumer(transcription_json: Path, dossier: Path) -> dict:
     else:
         consigne = _consigne("notes.md")
         notes = []
-        for b in blocs_message:
+        for n_bloc, b in enumerate(blocs_message):
+            avancer((len(blocs) + 3 * n_bloc) / total, "Lecture du message")
             n = _discuter(consigne, b["texte"], SCHEMA_NOTES)
             n["numero"] = b["numero"]
             notes.append(n)
         ecrire_json(f_notes, notes)
 
     # 3. Rédiger
+    avancer(1 - 4 / total, "Rédaction du résumé")
     themes = [n["theme_annonce"].strip() for n in notes if n.get("theme_annonce", "").strip()]
     numeros = {b["numero"] for b in blocs_message}
     duree_bloc = reglages.DUREE_BLOC_MIN * 60

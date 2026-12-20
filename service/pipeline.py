@@ -19,6 +19,7 @@ import traceback
 
 from . import enregistrer, stockage
 from .audio import lire_json
+from .progression import Suivi
 
 ETAPES = [
     ("audio", "audio.wav", "transcription"),
@@ -30,7 +31,7 @@ ETAPES = [
 ]
 
 
-def _executer(nom: str, culte: dict, dossier):
+def _executer(nom: str, culte: dict, dossier, avancer):
     if nom == "audio":
         if culte["source"] == "enregistrement":
             enregistrer.assembler(culte["id"])
@@ -41,16 +42,16 @@ def _executer(nom: str, culte: dict, dossier):
             enregistrer.convertir(sources[0], dossier / "audio.wav")
     elif nom == "voix":
         from .separer_voix import separer
-        separer(dossier / "audio.wav", dossier / "voix.json")
+        separer(dossier / "audio.wav", dossier / "voix.json", avancer)
     elif nom == "langue":
         from .trier_langue import trier
-        trier(dossier / "audio.wav", dossier / "voix.json", dossier / "langues.json")
+        trier(dossier / "audio.wav", dossier / "voix.json", dossier / "langues.json", avancer)
     elif nom == "transcription":
         from .transcrire import transcrire
-        transcrire(dossier / "audio.wav", dossier / "langues.json", dossier / "transcription.json")
+        transcrire(dossier / "audio.wav", dossier / "langues.json", dossier / "transcription.json", avancer)
     elif nom == "resume":
         from .resumer import resumer
-        resumer(dossier / "transcription.json", dossier)
+        resumer(dossier / "transcription.json", dossier, avancer)
     elif nom == "versets":
         from .verifier_versets import verifier
         verifier(dossier / "resume.json", dossier / "transcription.json", dossier / "versets.json")
@@ -78,19 +79,40 @@ def _ranger_resultat(culte_id: int, dossier) -> None:
     )
 
 
-def traiter(culte_id: int) -> None:
+def _a_faire(dossier) -> list[tuple[str, str]]:
+    """Étapes restantes. Une fois la transcription faite, l'audio a pu être supprimé : on n'y revient pas."""
+    transcrit = (dossier / "transcription.json").exists()
+    return [
+        (nom, statut)
+        for nom, fichier, statut in ETAPES
+        if not (dossier / fichier).exists() and not (transcrit and nom in ("audio", "voix", "langue"))
+    ]
+
+
+def _duree_audio(dossier) -> float:
+    """Secondes d'audio, 0 si elle n'est pas encore connue (fichier importé pas encore converti)."""
+    if (dossier / "audio.wav").exists():
+        return enregistrer._duree_wav(dossier / "audio.wav")
+    if (dossier / "voix.json").exists():
+        return lire_json(dossier / "voix.json")["duree_s"]
+    return sum(enregistrer._duree_wav(f) for f in (dossier / "morceaux").glob("*.wav"))
+
+
+def traiter(culte_id: int, publier_suivi=lambda suivi: None) -> None:
     culte = stockage.lire(culte_id)
     if culte is None:
         return
     dossier = stockage.dossier(culte_id)
-    for nom, fichier, statut in ETAPES:
-        if (dossier / fichier).exists():
-            continue
-        # Une fois la transcription faite, l'audio a pu être supprimé : on n'y revient pas.
-        if nom in ("audio", "voix", "langue") and (dossier / "transcription.json").exists():
-            continue
+    etapes = _a_faire(dossier)
+    suivi = Suivi([nom for nom, _ in etapes], _duree_audio(dossier))
+    publier_suivi(suivi)
+    for nom, statut in etapes:
         stockage.modifier(culte_id, statut=statut, etape=nom, erreur=None)
-        _executer(nom, culte, dossier)
+        suivi.commencer(nom)
+        _executer(nom, culte, dossier, suivi.avancer)
+        if nom == "audio":
+            suivi.audio_s = _duree_audio(dossier)
+        suivi.finir()
     _ranger_resultat(culte_id, dossier)
 
 
@@ -108,6 +130,7 @@ class FileTraitement:
         self._file: queue.Queue[int] = queue.Queue()
         self._attente: set[int] = set()
         self.en_cours: int | None = None
+        self._suivi: Suivi | None = None
         threading.Thread(target=self._boucle, daemon=True).start()
 
     def ajouter(self, culte_id: int) -> None:
@@ -115,6 +138,17 @@ class FileTraitement:
             return
         self._attente.add(culte_id)
         self._file.put(culte_id)
+
+    def _publier_suivi(self, suivi: Suivi) -> None:
+        self._suivi = suivi
+
+    def progression(self, culte_id: int) -> dict | None:
+        suivi = self._suivi
+        if culte_id == self.en_cours and suivi is not None:
+            return suivi.etat()
+        if culte_id in self._attente:
+            return {"pourcent": 0, "texte": "En attente du culte précédent", "reste_s": None}
+        return None
 
     def reprendre_inacheves(self) -> None:
         for culte in stockage.par_statut("transcription", "resume"):
@@ -126,13 +160,13 @@ class FileTraitement:
             self._attente.discard(culte_id)
             self.en_cours = culte_id
             try:
-                traiter(culte_id)
+                traiter(culte_id, self._publier_suivi)
             except Exception as e:
                 detail = traceback.format_exc()
                 (stockage.dossier(culte_id) / "erreur.log").write_text(detail, encoding="utf-8")
                 stockage.modifier(culte_id, statut="erreur", erreur=str(e)[:500])
             finally:
-                self.en_cours = None
+                self.en_cours = self._suivi = None
 
 
 if __name__ == "__main__":

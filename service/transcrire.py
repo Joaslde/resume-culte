@@ -37,7 +37,7 @@ def _raison_doute(passage: dict, s) -> str | None:
     return None
 
 
-def transcrire(audio_wav: Path, langues_json: Path, sortie: Path) -> dict:
+def transcrire(audio_wav: Path, langues_json: Path, sortie: Path, avancer=lambda f, texte=None: None) -> dict:
     from faster_whisper import WhisperModel
 
     signal = charger(audio_wav)
@@ -51,7 +51,10 @@ def transcrire(audio_wav: Path, langues_json: Path, sortie: Path) -> dict:
     consigne = consigne_vocabulaire() or None
 
     segments = []
+    total_s, fait_s = sum(p["fin"] - p["debut"] for p in passages), 0.0
     for p in passages:
+        avancer(fait_s / total_s)
+        fait_s += p["fin"] - p["debut"]
         morceau = extrait(signal, p["debut"], p["fin"])
         resultat, _ = modele.transcribe(
             morceau,

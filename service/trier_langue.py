@@ -16,7 +16,7 @@ from . import reglages
 from .audio import appareil, charger, ecrire_json, extrait, liberer, lire_json
 
 
-def trier(audio_wav: Path, voix_json: Path, sortie: Path) -> dict:
+def trier(audio_wav: Path, voix_json: Path, sortie: Path, avancer=lambda f, texte=None: None) -> dict:
     import torch
     from transformers import AutoFeatureExtractor, Wav2Vec2ForSequenceClassification
 
@@ -33,7 +33,8 @@ def trier(audio_wav: Path, voix_json: Path, sortie: Path) -> dict:
     numeros = {langue: i for i, langue in noms_langues.items()}
     i_fra, i_fon = numeros["fra"], numeros["fon"]
 
-    for p in passages:
+    for n, p in enumerate(passages):
+        avancer(n / len(passages))
         duree = p["fin"] - p["debut"]
         if duree < reglages.PASSAGE_COURT_S:
             p["p_francais"] = None

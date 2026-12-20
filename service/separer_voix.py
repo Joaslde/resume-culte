@@ -69,7 +69,19 @@ def _passages(tours: list[dict]) -> list[dict]:
     return passages
 
 
-def separer(audio_wav: Path, sortie: Path) -> dict:
+def _suivre_pyannote(avancer):
+    """Traduit les étapes internes de pyannote en une fraction de 0 à 1."""
+    parts = {"segmentation": (0.0, 0.35), "embeddings": (0.35, 0.6)}
+
+    def hook(nom, _resultat=None, file=None, total=None, completed=None):
+        if nom in parts and total and completed is not None:
+            depart, part = parts[nom]
+            avancer(depart + part * completed / total)
+
+    return hook
+
+
+def separer(audio_wav: Path, sortie: Path, avancer=lambda f, texte=None: None) -> dict:
     import torch
 
     signal = charger(audio_wav)
@@ -77,7 +89,7 @@ def separer(audio_wav: Path, sortie: Path) -> dict:
     if appareil() == "cuda":
         pipeline.to(torch.device("cuda"))
     entree = {"waveform": torch.from_numpy(signal).unsqueeze(0), "sample_rate": reglages.TAUX}
-    resultat = pipeline(entree)
+    resultat = pipeline(entree, hook=_suivre_pyannote(avancer))
     annotation = getattr(resultat, "speaker_diarization", resultat)
     tours = sorted(
         ({"debut": round(s.start, 2), "fin": round(s.end, 2), "voix": str(v)}
